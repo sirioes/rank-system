@@ -10,6 +10,7 @@ use App\Application\Exceptions\CabangTidakDitemukanException;
 use App\Application\Exceptions\FileBukanXlsxException;
 use App\Application\Exceptions\FileTerlaluBesarException;
 use App\Application\Exceptions\HeaderTidakDitemukanException;
+use App\Application\Exceptions\KonfirmasiSalahException;
 use App\Application\Exceptions\NamaCabangTidakValidException;
 use App\Application\Exceptions\TerlaluBanyakBarisException;
 use App\Application\Exceptions\TidakAdaBarisValidException;
@@ -44,6 +45,7 @@ final class ApiErrorRenderer
         TerlaluBanyakBarisException::class => [Response::HTTP_UNPROCESSABLE_ENTITY, 'TERLALU_BANYAK_BARIS'],
         NamaCabangTidakValidException::class => [Response::HTTP_UNPROCESSABLE_ENTITY, 'DATA_TIDAK_VALID'],
         CabangTidakDitemukanException::class => [Response::HTTP_NOT_FOUND, 'CABANG_TIDAK_DITEMUKAN'],
+        KonfirmasiSalahException::class => [Response::HTTP_BAD_REQUEST, 'KONFIRMASI_SALAH'],
     ];
 
     public function __construct(private readonly int $maxUploadMb) {}
