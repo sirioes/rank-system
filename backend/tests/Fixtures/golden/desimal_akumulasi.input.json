@@ -1,0 +1,17 @@
+{
+  "sheets": [
+    {
+      "name": "Data",
+      "rows": [
+        ["nama", "telp", "total"],
+        ["Ulang Tiga Desimal", "081200000061", "1000.005"],
+        ["Ulang Tiga Desimal", "081200000061", "1000.005"],
+        ["Selisih Kecil A", "081200000062", "2000.004"],
+        ["Selisih Kecil B", "081200000063", "2000.001"],
+        ["Ulang Empat Desimal", "081200000064", 1234.5678],
+        ["Ulang Empat Desimal", "081200000064", 1234.5678],
+        ["Seri Tepat", "081200000065", "2000.01"]
+      ]
+    }
+  ]
+}

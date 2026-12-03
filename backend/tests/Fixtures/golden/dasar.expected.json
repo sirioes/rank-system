@@ -1,0 +1,65 @@
+{
+  "ranking": [
+    {
+      "rank": 1,
+      "telp": "081200000001",
+      "nama": "Guide Satu",
+      "total": "1000000"
+    },
+    {
+      "rank": 2,
+      "telp": "081200000002",
+      "nama": "Guide Dua",
+      "total": "750000"
+    },
+    {
+      "rank": 2,
+      "telp": "081200000003",
+      "nama": "Guide Tiga",
+      "total": "750000"
+    },
+    {
+      "rank": 4,
+      "telp": "081200000009",
+      "nama": "Guide Tujuh",
+      "total": "300000"
+    },
+    {
+      "rank": 5,
+      "telp": "081200000004",
+      "nama": "Guide Empat",
+      "total": "250000"
+    },
+    {
+      "rank": 5,
+      "telp": "081200000005",
+      "nama": "Guide Lima",
+      "total": "250000"
+    },
+    {
+      "rank": 7,
+      "telp": "081200000006",
+      "nama": "Guide Enam",
+      "total": "75000"
+    },
+    {
+      "rank": 8,
+      "telp": "081200000007",
+      "nama": "Guide Nol",
+      "total": "0"
+    },
+    {
+      "rank": 8,
+      "telp": "081200000008",
+      "nama": "Guide Kosong",
+      "total": "0"
+    }
+  ],
+  "log": [
+    {
+      "row_no": 11,
+      "keterangan": "telp tidak valid, dilewati",
+      "isi_asli": "nama='Tanpa Telp' | telp=None | total=100000"
+    }
+  ]
+}

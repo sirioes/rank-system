@@ -1,0 +1,40 @@
+{
+  "ranking": [
+    {
+      "rank": 1,
+      "telp": "081200000043",
+      "nama": "",
+      "total": "300000"
+    },
+    {
+      "rank": 2,
+      "telp": "081200000042",
+      "nama": "Guide B",
+      "total": "200000"
+    },
+    {
+      "rank": 3,
+      "telp": "081200000041",
+      "nama": "Guide A",
+      "total": "151000"
+    },
+    {
+      "rank": 4,
+      "telp": "081200000044",
+      "nama": "",
+      "total": "150000"
+    }
+  ],
+  "log": [
+    {
+      "row_no": 21,
+      "keterangan": "telp tidak valid, dilewati",
+      "isi_asli": "nama='Guide C' | telp='12345' | total=1000"
+    },
+    {
+      "row_no": 23,
+      "keterangan": "150 dikali 1000 -> 150000",
+      "isi_asli": "telp='081200000044' | total=150"
+    }
+  ]
+}
