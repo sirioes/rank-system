@@ -6,6 +6,10 @@ arch('domain does not depend on frameworks, libraries or outer layers', function
     expect('App\Domain')->not->toUse(['Illuminate', 'OpenSpout', 'App\Application', 'App\Infrastructure', 'App\Http']);
 });
 
+arch('application depends only on the domain', function (): void {
+    expect('App\Application')->not->toUse(['Illuminate', 'OpenSpout', 'App\Infrastructure', 'App\Http']);
+});
+
 arch('infrastructure does not depend on the http layer', function (): void {
     expect('App\Infrastructure')->not->toUse(['App\Http']);
 });
