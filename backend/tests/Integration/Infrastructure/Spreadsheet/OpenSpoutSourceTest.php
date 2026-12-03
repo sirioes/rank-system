@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Domain\Rekap\Reading\SpreadsheetUnreadableException;
 use App\Infrastructure\Spreadsheet\OpenSpoutSource;
 use OpenSpout\Common\Entity\Cell\DateTimeCell;
 use OpenSpout\Common\Entity\Style\Style;
@@ -65,7 +66,7 @@ it('converts cells to scalar values like openpyxl', function (): void {
     }
 });
 
-it('releases the file when the consumer stops early', function (): void {
+it('releases the file once an early stopped reader is freed', function (): void {
     $path = XlsxBuilder::write([
         ['name' => 'Satu', 'rows' => [['a'], ['b'], ['c']]],
         ['name' => 'Dua', 'rows' => [['d'], ['e']]],
@@ -77,11 +78,13 @@ it('releases the file when the consumer stops early', function (): void {
         }
         break;
     }
+    unset($rows, $cells);
+    gc_collect_cycles();
 
     expect(unlink($path))->toBeTrue();
 });
 
-it('releases the file when a sheet is skipped without reading it', function (): void {
+it('releases the file once a skipped sheet is freed', function (): void {
     $path = XlsxBuilder::write([
         ['name' => 'Satu', 'rows' => [['a'], ['b']]],
         ['name' => 'Dua', 'rows' => [['c']]],
@@ -91,6 +94,9 @@ it('releases the file when a sheet is skipped without reading it', function (): 
     foreach ((new OpenSpoutSource)->sheets($path) as $rows) {
         $sheetCount++;
     }
+
+    unset($rows);
+    gc_collect_cycles();
 
     expect($sheetCount)->toBe(2)
         ->and(unlink($path))->toBeTrue();
@@ -116,6 +122,38 @@ it('keeps the consumer error when the unread rest of a sheet is corrupt', functi
                 }
             }
         })->toThrow(RuntimeException::class, 'dihentikan konsumen');
+    } finally {
+        restore_error_handler();
+        gc_collect_cycles();
+        expect(unlink($path))->toBeTrue();
+    }
+});
+
+it('reports files it cannot open as unreadable spreadsheets', function (): void {
+    $path = (string) tempnam(sys_get_temp_dir(), 'rekap-test-');
+    file_put_contents($path, 'bukan file zip');
+
+    try {
+        expect(fn () => readSheets($path))->toThrow(SpreadsheetUnreadableException::class);
+    } finally {
+        expect(unlink($path))->toBeTrue();
+    }
+});
+
+it('reports corrupt sheet data as an unreadable spreadsheet', function (): void {
+    $path = XlsxBuilder::write([['name' => 'Data', 'rows' => array_fill(0, 30, ['isi'])]]);
+    $zip = new ZipArchive;
+    $zip->open($path);
+    $sheet = (string) $zip->getFromName('xl/worksheets/sheet1.xml');
+    $zip->addFromString('xl/worksheets/sheet1.xml', str_replace('<row r="25"', '<rusak><row r="25"', $sheet));
+    $zip->close();
+
+    set_error_handler(static function (int $severity, string $message, string $file, int $line): never {
+        throw new ErrorException($message, 0, $severity, $file, $line);
+    });
+
+    try {
+        expect(fn () => readSheets($path))->toThrow(SpreadsheetUnreadableException::class);
     } finally {
         restore_error_handler();
         gc_collect_cycles();

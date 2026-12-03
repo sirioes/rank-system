@@ -33,7 +33,7 @@ final class SheetParser
 
     /**
      * @param  iterable<int, list<string|int|float|bool|null>>  $rows
-     * @return Generator<int, ParsedRow|LogItem, mixed, void>
+     * @return Generator<int, ParsedRow|LogItem, mixed, bool>
      */
     public function parse(iterable $rows): Generator
     {
@@ -41,7 +41,7 @@ final class SheetParser
         foreach ($rows as $rowNo => $cells) {
             if ($columns === []) {
                 if ($rowNo > self::HEADER_SCAN) {
-                    return;
+                    return false;
                 }
                 $columns = $this->columnFinder->find($cells);
 
@@ -55,6 +55,8 @@ final class SheetParser
 
             yield from $this->parseRow($rowNo, $raw);
         }
+
+        return $columns !== [];
     }
 
     /**
@@ -71,7 +73,7 @@ final class SheetParser
 
         $telp = $this->phoneNormalizer->normalize($raw[ColumnFinder::TELP] ?? null);
         if ($telp === null) {
-            yield new LogItem($rowNo, self::INVALID_TELP, $isiAsli);
+            yield new LogItem($rowNo, self::INVALID_TELP, $isiAsli, true);
 
             return;
         }
@@ -79,14 +81,14 @@ final class SheetParser
         try {
             $asli = $this->totalParser->parse($raw[ColumnFinder::TOTAL] ?? null);
         } catch (UnrecognizedTotalException $exception) {
-            yield new LogItem($rowNo, $exception->getMessage().self::SKIPPED_SUFFIX, $isiAsli);
+            yield new LogItem($rowNo, $exception->getMessage().self::SKIPPED_SUFFIX, $isiAsli, true);
 
             return;
         }
 
         $total = $this->thousandsFixer->fix($asli);
         if ($total !== $asli) {
-            yield new LogItem($rowNo, sprintf(self::THOUSANDS_FIXED, $asli, $total), $isiAsli);
+            yield new LogItem($rowNo, sprintf(self::THOUSANDS_FIXED, $asli, $total), $isiAsli, false);
         }
 
         yield new ParsedRow($rowNo, $telp, $this->nama($raw[ColumnFinder::NAMA] ?? null), $total->toScaled());

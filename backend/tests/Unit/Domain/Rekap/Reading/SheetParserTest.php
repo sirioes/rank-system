@@ -71,11 +71,11 @@ it('logs skipped and corrected rows before the row itself', function (): void {
     ]);
 
     expect($items)->toEqual([
-        new LogItem(2, 'telp tidak valid, dilewati', "nama='Pendek' | telp='08120000' | total=1000"),
-        new LogItem(3, "total tidak dikenali: 'abc', dilewati", "nama='Sampah' | telp='081200000001' | total='abc'"),
-        new LogItem(4, '250 dikali 1000 -> 250000', "nama='Kecil' | telp='081200000002' | total=250"),
+        new LogItem(2, 'telp tidak valid, dilewati', "nama='Pendek' | telp='08120000' | total=1000", true),
+        new LogItem(3, "total tidak dikenali: 'abc', dilewati", "nama='Sampah' | telp='081200000001' | total='abc'", true),
+        new LogItem(4, '250 dikali 1000 -> 250000', "nama='Kecil' | telp='081200000002' | total=250", false),
         new ParsedRow(4, '081200000002', 'Kecil', 2500000000),
-        new LogItem(5, 'telp tidak valid, dilewati', "nama=\"O'Brien\" | telp=None | total='1,5'"),
+        new LogItem(5, 'telp tidak valid, dilewati', "nama=\"O'Brien\" | telp=None | total='1,5'", true),
     ]);
 });
 
@@ -105,7 +105,7 @@ it('treats numeric and boolean cells like the legacy script', function (): void 
 
     expect($items)->toEqual([
         new ParsedRow(2, '081200000001', '12', 15002500),
-        new LogItem(3, 'telp tidak valid, dilewati', 'nama=True | telp=True | total=5000'),
+        new LogItem(3, 'telp tidak valid, dilewati', 'nama=True | telp=True | total=5000', true),
         new ParsedRow(4, '081200000003', '', 0),
         new ParsedRow(5, '081200000004', '=1+1', 50000000),
     ]);

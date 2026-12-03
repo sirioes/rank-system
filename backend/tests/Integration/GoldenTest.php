@@ -14,6 +14,7 @@ it('matches the legacy script', function (string $case): void {
     try {
         $items = iterator_to_array((new WorkbookParser(new OpenSpoutSource))->rows($path), false);
     } finally {
+        gc_collect_cycles();
         expect(unlink($path))->toBeTrue();
     }
 
