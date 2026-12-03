@@ -1,0 +1,104 @@
+# =====================================================================
+# REPO PUBLIK. Apa pun yang berisi rahasia atau data nyata TIDAK BOLEH masuk.
+# Jangan melonggarkan file ini tanpa alasan kuat. Jangan tambah "!" di
+# bagian rahasia/data kecuali untuk .env.example.
+# =====================================================================
+
+# --- Rahasia & environment (SEMUA varian .env diabaikan) ---------------
+.env
+.env.*
+!.env.example
+*.env
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+id_rsa*
+id_ed25519*
+secrets/
+.secrets/
+credentials*.json
+service-account*.json
+*.token
+
+# --- File yang diunggah user & data nyata -------------------------------
+uploads/
+upload/
+tmp/
+temp/
+/data/
+*.xlsx
+*.xlsm
+*.xls
+*.xlsb
+*.ods
+*.csv
+*.tsv
+
+# --- Database lokal, dump, backup ---------------------------------------
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+*.dump
+*.bak
+*.backup
+
+# --- PHP / Laravel (proyek ada di backend/) -----------------------------
+/backend/vendor/
+/backend/node_modules/
+/backend/bootstrap/cache/*
+!/backend/bootstrap/cache/.gitignore
+/backend/storage/logs/*
+/backend/storage/framework/cache/*
+/backend/storage/framework/sessions/*
+/backend/storage/framework/testing/*
+/backend/storage/framework/views/*
+/backend/storage/*.key
+/backend/public/hot
+/backend/public/storage
+/backend/public/build/
+/backend/public/app/
+.phpunit.result.cache
+.phpunit.cache/
+.php-cs-fixer.cache
+.phpstan.cache
+
+# --- Python (hanya untuk tooling lokal seperti pre-commit) --------------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# --- Node / frontend -----------------------------------------------------
+node_modules/
+frontend/dist/
+.vite/
+*.tsbuildinfo
+coverage/
+.eslintcache
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# --- Log -----------------------------------------------------------------
+*.log
+logs/
+
+# --- Claude Code: pengaturan lokal --------------------------------------
+.claude/settings.local.json
+.claude/*.local.*
+CLAUDE.local.md
+
+# --- Editor & OS ---------------------------------------------------------
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db

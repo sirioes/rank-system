@@ -1,0 +1,24 @@
+# Aktifkan sekali setelah clone:  pip install pre-commit && pre-commit install
+# Perintah itu memasang dua hook: pemindai rahasia (pre-commit) dan validator pesan commit (commit-msg).
+default_install_hook_types: [pre-commit, commit-msg]
+
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.18.4
+    hooks:
+      - id: gitleaks
+
+  - repo: local
+    hooks:
+      - id: commit-msg-format
+        name: conventional commit header
+        language: pygrep
+        entry: '\A((?=[^\n]{1,72}(\n|\Z))(feat|fix|refactor|perf|test|docs|style|build|ci|chore|revert)(\([a-z0-9-]+\))?!?: [^\n]*[^\n.\s](\n|\Z)|Merge )'
+        args: [--multiline, --negate]
+        stages: [commit-msg]
+
+      - id: commit-msg-forbidden
+        name: no ai attribution and no phase wording
+        language: pygrep
+        entry: '(?i)(co-authored-by|generated with|noreply@anthropic\.com|claude-session|claude\.ai/code|\bfase\b|\bphase\b|\btahap\b)'
+        stages: [commit-msg]
