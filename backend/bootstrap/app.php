@@ -7,6 +7,7 @@ use App\Http\Errors\ApiErrorRenderer;
 use App\Http\Middleware\EnsureLocalOrigin;
 use App\Http\Middleware\RequireApplicationKey;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Requests\BersihkanDataRequest;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -25,6 +26,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->remove(HandleCors::class);
+        $middleware->trimStrings(except: [
+            fn (Request $request): bool => $request->is(BersihkanDataRequest::PATH),
+        ]);
         $middleware->prepend([SecurityHeaders::class, RequireApplicationKey::class, EnsureLocalOrigin::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

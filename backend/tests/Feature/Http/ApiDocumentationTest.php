@@ -22,6 +22,7 @@ it('documents every endpoint with the api error format', function (): void {
 
     expect(array_keys((array) $document->json('paths')))->toEqualCanonicalizing([
         '/dashboard/summary',
+        '/admin/bersihkan-data',
         '/cabang',
         '/cabang/{id}',
         '/cabang/{id}/ranking',

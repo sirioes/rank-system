@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Application\Admin\DataPurger;
 use App\Application\Cabang\CabangRepository;
 use App\Application\Cabang\Query\CabangQuery;
 use App\Application\Cabang\Query\RankingQuery;
@@ -13,6 +14,7 @@ use App\Domain\Rekap\Reading\SpreadsheetSource;
 use App\Http\Middleware\RequireApplicationKey;
 use App\Infrastructure\Persistence\EloquentCabangRepository;
 use App\Infrastructure\Persistence\SqlCabangQuery;
+use App\Infrastructure\Persistence\SqlDataPurger;
 use App\Infrastructure\Persistence\SqlRankingQuery;
 use App\Infrastructure\Spreadsheet\OpenSpoutSource;
 use App\Infrastructure\Spreadsheet\ZipSpreadsheetInspector;
@@ -32,6 +34,7 @@ final class AppServiceProvider extends ServiceProvider
         CabangRepository::class => EloquentCabangRepository::class,
         CabangQuery::class => SqlCabangQuery::class,
         RankingQuery::class => SqlRankingQuery::class,
+        DataPurger::class => SqlDataPurger::class,
     ];
 
     public function register(): void
