@@ -10,5 +10,6 @@ final readonly class LogItem
         public int $rowNo,
         public string $keterangan,
         public string $isiAsli,
+        public bool $dilewati,
     ) {}
 }

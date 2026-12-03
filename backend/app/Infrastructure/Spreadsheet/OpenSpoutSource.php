@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\Spreadsheet;
 
 use App\Domain\Rekap\Reading\SpreadsheetSource;
+use App\Domain\Rekap\Reading\SpreadsheetUnreadableException;
 use ErrorException;
 use Generator;
 use OpenSpout\Common\Exception\OpenSpoutException;
@@ -20,17 +21,14 @@ final class OpenSpoutSource implements SpreadsheetSource
     public function sheets(string $path): Generator
     {
         $reader = new Reader(new Options(SHOULD_PRESERVE_EMPTY_ROWS: true));
-        $reader->open($path);
 
         try {
+            $reader->open($path);
             foreach ($reader->getSheetIterator() as $sheet) {
-                $rows = $this->rows($sheet);
-                try {
-                    yield $rows;
-                } finally {
-                    $this->exhaust($rows);
-                }
+                yield $this->rows($sheet);
             }
+        } catch (OpenSpoutException|ErrorException $exception) {
+            throw SpreadsheetUnreadableException::because($exception);
         } finally {
             $reader->close();
         }
@@ -42,22 +40,12 @@ final class OpenSpoutSource implements SpreadsheetSource
     private function rows(Sheet $sheet): Generator
     {
         $rowNo = 0;
-        foreach ($sheet->getRowIterator() as $row) {
-            yield ++$rowNo => array_values(array_map(OpenSpoutCellValue::of(...), $row->cells));
-        }
-    }
-
-    /**
-     * @param  Generator<int, list<string|int|float|bool|null>, mixed, void>  $rows
-     */
-    private function exhaust(Generator $rows): void
-    {
         try {
-            while ($rows->valid()) {
-                $rows->next();
+            foreach ($sheet->getRowIterator() as $row) {
+                yield ++$rowNo => array_values(array_map(OpenSpoutCellValue::of(...), $row->cells));
             }
-        } catch (OpenSpoutException|ErrorException) {
-            return;
+        } catch (OpenSpoutException|ErrorException $exception) {
+            throw SpreadsheetUnreadableException::because($exception);
         }
     }
 }

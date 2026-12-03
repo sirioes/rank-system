@@ -20,3 +20,20 @@ it('parses every sheet of the source in order', function (): void {
         new ParsedRow(2, '081200000002', 'Guide', 70000000),
     ])->and($source->openedPaths)->toBe(['contoh.xlsx']);
 });
+
+/**
+ * @param  list<list<list<string|int|float|bool|null>>>  $sheets
+ */
+function headerFound(array $sheets): bool
+{
+    $rows = (new WorkbookParser(new InMemorySpreadsheetSource($sheets)))->rows('contoh.xlsx');
+    iterator_to_array($rows, false);
+
+    return $rows->getReturn();
+}
+
+it('reports whether any sheet had a valid header', function (): void {
+    expect(headerFound([[['judul']], [['nama', 'keterangan'], ['a', 'b']]]))->toBeFalse()
+        ->and(headerFound([[['telp', 'total'], ['x', 5]]]))->toBeTrue()
+        ->and(headerFound([[['judul']], [['telp', 'total']]]))->toBeTrue();
+});

@@ -15,6 +15,7 @@
         "openspout/openspout": "^5.15"
     },
     "require-dev": {
+        "dedoc/scramble": "^0.13.55",
         "fakerphp/faker": "^1.23",
         "larastan/larastan": "^3.15",
         "laravel/pail": "^1.2.5",

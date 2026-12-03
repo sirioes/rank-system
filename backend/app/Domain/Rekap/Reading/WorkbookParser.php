@@ -14,12 +14,15 @@ final class WorkbookParser
     ) {}
 
     /**
-     * @return Generator<int, ParsedRow|LogItem, mixed, void>
+     * @return Generator<int, ParsedRow|LogItem, mixed, bool>
      */
     public function rows(string $path): Generator
     {
+        $headerFound = false;
         foreach ($this->source->sheets($path) as $rows) {
-            yield from $this->sheetParser->parse($rows);
+            $headerFound = (yield from $this->sheetParser->parse($rows)) || $headerFound;
         }
+
+        return $headerFound;
     }
 }

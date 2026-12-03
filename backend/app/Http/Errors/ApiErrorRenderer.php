@@ -4,6 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Errors;
 
+use App\Application\Exceptions\ApplicationException;
+use App\Application\Exceptions\CabangSudahAdaException;
+use App\Application\Exceptions\CabangTidakDitemukanException;
+use App\Application\Exceptions\FileBukanXlsxException;
+use App\Application\Exceptions\FileTerlaluBesarException;
+use App\Application\Exceptions\HeaderTidakDitemukanException;
+use App\Application\Exceptions\NamaCabangTidakValidException;
+use App\Application\Exceptions\TerlaluBanyakBarisException;
+use App\Application\Exceptions\TidakAdaBarisValidException;
 use Illuminate\Http\Exceptions\PostTooLargeException;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
@@ -26,11 +35,35 @@ final class ApiErrorRenderer
 
     private const array GENERIC_HTTP_ERROR = ['PERMINTAAN_GAGAL', 'Permintaan tidak dapat diproses.'];
 
+    private const array APPLICATION_ERRORS = [
+        FileBukanXlsxException::class => [Response::HTTP_BAD_REQUEST, 'FILE_BUKAN_XLSX'],
+        FileTerlaluBesarException::class => [Response::HTTP_REQUEST_ENTITY_TOO_LARGE, 'FILE_TERLALU_BESAR'],
+        CabangSudahAdaException::class => [Response::HTTP_CONFLICT, 'CABANG_SUDAH_ADA'],
+        HeaderTidakDitemukanException::class => [Response::HTTP_UNPROCESSABLE_ENTITY, 'HEADER_TIDAK_DITEMUKAN'],
+        TidakAdaBarisValidException::class => [Response::HTTP_UNPROCESSABLE_ENTITY, 'TIDAK_ADA_BARIS_VALID'],
+        TerlaluBanyakBarisException::class => [Response::HTTP_UNPROCESSABLE_ENTITY, 'TERLALU_BANYAK_BARIS'],
+        NamaCabangTidakValidException::class => [Response::HTTP_UNPROCESSABLE_ENTITY, 'DATA_TIDAK_VALID'],
+        CabangTidakDitemukanException::class => [Response::HTTP_NOT_FOUND, 'CABANG_TIDAK_DITEMUKAN'],
+    ];
+
     public function __construct(private readonly int $maxUploadMb) {}
+
+    /**
+     * @return array{int, string}|null
+     */
+    public static function documented(string $exceptionClass): ?array
+    {
+        if (is_a($exceptionClass, ValidationException::class, true)) {
+            return [Response::HTTP_UNPROCESSABLE_ENTITY, 'DATA_TIDAK_VALID'];
+        }
+
+        return self::APPLICATION_ERRORS[$exceptionClass] ?? null;
+    }
 
     public function render(Throwable $exception): ApiError
     {
         return match (true) {
+            $exception instanceof ApplicationException => $this->applicationError($exception),
             $exception instanceof ForeignOriginException => new ApiError(
                 Response::HTTP_FORBIDDEN,
                 'ASAL_TIDAK_DIIZINKAN',
@@ -53,6 +86,14 @@ final class ApiErrorRenderer
                 'Terjadi kesalahan pada server.',
             ),
         };
+    }
+
+    private function applicationError(ApplicationException $exception): ApiError
+    {
+        [$status, $code] = self::APPLICATION_ERRORS[$exception::class]
+            ?? [Response::HTTP_INTERNAL_SERVER_ERROR, 'KESALAHAN_SERVER'];
+
+        return new ApiError($status, $code, $exception->getMessage());
     }
 
     private function httpError(int $status): ApiError

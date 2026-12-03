@@ -12,7 +12,7 @@ final class ColumnFinder
 
     public const string TOTAL = 'total';
 
-    private const array ALIASES = [
+    public const array ALIASES = [
         self::TELP => ['telp', 'telepon', 'no telp', 'no telepon', 'no hp', 'nomor hp', 'hp', 'phone'],
         self::NAMA => ['nama', 'nama guide', 'name', 'nama g'],
         self::TOTAL => ['total belanja', 'total', 'belanja'],

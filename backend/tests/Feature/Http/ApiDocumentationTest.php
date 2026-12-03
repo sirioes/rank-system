@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+use function Pest\Laravel\get;
+
+it('serves the openapi document only in the local environment', function (string $environment, int $status): void {
+    app()->detectEnvironment(fn (): string => $environment);
+
+    get('/docs/api.json')->assertStatus($status);
+})->with([
+    'lokal' => ['local', 200],
+    'testing' => ['testing', 403],
+    'produksi' => ['production', 403],
+]);
+
+it('documents every endpoint with the api error format', function (): void {
+    app()->detectEnvironment(fn (): string => 'local');
+
+    $document = get('/docs/api.json')->assertOk();
+    $notFound = (array) $document->json('components.responses.CabangTidakDitemukanException');
+
+    expect(array_keys((array) $document->json('paths')))->toEqualCanonicalizing([
+        '/dashboard/summary',
+        '/cabang',
+        '/cabang/{id}',
+        '/cabang/{id}/ranking',
+        '/cabang/{id}/catatan',
+    ])->and($document->json('servers.0.url'))->toEndWith('/api/v1')
+        ->and(data_get($notFound, 'content.application/json.schema.required'))->toBe(['detail', 'code']);
+});
