@@ -48,6 +48,18 @@ final class ApiErrorRenderer
 
     public function __construct(private readonly int $maxUploadMb) {}
 
+    /**
+     * @return array{int, string}|null
+     */
+    public static function documented(string $exceptionClass): ?array
+    {
+        if (is_a($exceptionClass, ValidationException::class, true)) {
+            return [Response::HTTP_UNPROCESSABLE_ENTITY, 'DATA_TIDAK_VALID'];
+        }
+
+        return self::APPLICATION_ERRORS[$exceptionClass] ?? null;
+    }
+
     public function render(Throwable $exception): ApiError
     {
         return match (true) {
