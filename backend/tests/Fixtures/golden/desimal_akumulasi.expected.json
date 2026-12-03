@@ -1,0 +1,35 @@
+{
+  "ranking": [
+    {
+      "rank": 1,
+      "telp": "081200000064",
+      "nama": "Ulang Empat Desimal",
+      "total": "2469.1356"
+    },
+    {
+      "rank": 2,
+      "telp": "081200000061",
+      "nama": "Ulang Tiga Desimal",
+      "total": "2000.01"
+    },
+    {
+      "rank": 2,
+      "telp": "081200000065",
+      "nama": "Seri Tepat",
+      "total": "2000.01"
+    },
+    {
+      "rank": 4,
+      "telp": "081200000062",
+      "nama": "Selisih Kecil A",
+      "total": "2000.004"
+    },
+    {
+      "rank": 5,
+      "telp": "081200000063",
+      "nama": "Selisih Kecil B",
+      "total": "2000.001"
+    }
+  ],
+  "log": []
+}

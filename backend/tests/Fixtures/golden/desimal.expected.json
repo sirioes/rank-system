@@ -1,0 +1,47 @@
+{
+  "ranking": [
+    {
+      "rank": 1,
+      "telp": "081200000053",
+      "nama": "Dua Desimal",
+      "total": "3000.5"
+    },
+    {
+      "rank": 1,
+      "telp": "081200000056",
+      "nama": "Seri Desimal",
+      "total": "3000.5"
+    },
+    {
+      "rank": 3,
+      "telp": "081200000055",
+      "nama": "Pembulatan Bawah",
+      "total": "2000.004"
+    },
+    {
+      "rank": 4,
+      "telp": "081200000052",
+      "nama": "Float Panjang",
+      "total": "1234.5678"
+    },
+    {
+      "rank": 5,
+      "telp": "081200000051",
+      "nama": "Tiga Desimal",
+      "total": "1000.005"
+    },
+    {
+      "rank": 6,
+      "telp": "081200000054",
+      "nama": "Kecil Desimal",
+      "total": "0.1"
+    }
+  ],
+  "log": [
+    {
+      "row_no": 6,
+      "keterangan": "0.0001 dikali 1000 -> 0.1000",
+      "isi_asli": "nama='Kecil Desimal' | telp='081200000054' | total=0.0001"
+    }
+  ]
+}

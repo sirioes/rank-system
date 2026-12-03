@@ -1,0 +1,26 @@
+{
+  "sheets": [
+    {
+      "name": "Data",
+      "rows": [
+        ["nama", "telp", "total"],
+        ["Plus Enam Dua", "+62 812-0000-0011", 100000],
+        ["Enam Dua", "6281200000012", 110000],
+        ["Delapan", "812 0000 0013", 120000],
+        ["Angka", 81200000014, 130000],
+        ["Angka Float", 81200000015.0, 140000],
+        ["Titik Spasi", " 0812.0000.0016 ", 150000],
+        ["Kutip Dalam", "0812'0000'0017", 200000],
+        ["Enam Dua Lagi", "+6281200000011", 100000],
+        ["Pendek", "08120000", 160000],
+        ["Pecahan", 81200.5, 170000],
+        ["Boolean", true, 180000],
+        ["Teks", "tidak ada", 190000],
+        ["O'Brien Contoh", "abc", 1],
+        ["Tab\tNama", "x", 5],
+        ["Dua \"Kutip\" O'Neil", "0812", 5],
+        ["Sembilan Digit", "081200001", 210000]
+      ]
+    }
+  ]
+}

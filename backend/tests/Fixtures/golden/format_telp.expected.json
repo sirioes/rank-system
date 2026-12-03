@@ -1,0 +1,89 @@
+{
+  "ranking": [
+    {
+      "rank": 1,
+      "telp": "081200001",
+      "nama": "Sembilan Digit",
+      "total": "210000"
+    },
+    {
+      "rank": 2,
+      "telp": "081200000011",
+      "nama": "Plus Enam Dua",
+      "total": "200000"
+    },
+    {
+      "rank": 2,
+      "telp": "081200000017",
+      "nama": "Kutip Dalam",
+      "total": "200000"
+    },
+    {
+      "rank": 4,
+      "telp": "081200000016",
+      "nama": "Titik Spasi",
+      "total": "150000"
+    },
+    {
+      "rank": 5,
+      "telp": "081200000015",
+      "nama": "Angka Float",
+      "total": "140000"
+    },
+    {
+      "rank": 6,
+      "telp": "081200000014",
+      "nama": "Angka",
+      "total": "130000"
+    },
+    {
+      "rank": 7,
+      "telp": "081200000013",
+      "nama": "Delapan",
+      "total": "120000"
+    },
+    {
+      "rank": 8,
+      "telp": "081200000012",
+      "nama": "Enam Dua",
+      "total": "110000"
+    }
+  ],
+  "log": [
+    {
+      "row_no": 10,
+      "keterangan": "telp tidak valid, dilewati",
+      "isi_asli": "nama='Pendek' | telp='08120000' | total=160000"
+    },
+    {
+      "row_no": 11,
+      "keterangan": "telp tidak valid, dilewati",
+      "isi_asli": "nama='Pecahan' | telp=81200.5 | total=170000"
+    },
+    {
+      "row_no": 12,
+      "keterangan": "telp tidak valid, dilewati",
+      "isi_asli": "nama='Boolean' | telp=True | total=180000"
+    },
+    {
+      "row_no": 13,
+      "keterangan": "telp tidak valid, dilewati",
+      "isi_asli": "nama='Teks' | telp='tidak ada' | total=190000"
+    },
+    {
+      "row_no": 14,
+      "keterangan": "telp tidak valid, dilewati",
+      "isi_asli": "nama=\"O'Brien Contoh\" | telp='abc' | total=1"
+    },
+    {
+      "row_no": 15,
+      "keterangan": "telp tidak valid, dilewati",
+      "isi_asli": "nama='Tab\\tNama' | telp='x' | total=5"
+    },
+    {
+      "row_no": 16,
+      "keterangan": "telp tidak valid, dilewati",
+      "isi_asli": "nama='Dua \"Kutip\" O\\'Neil' | telp='0812' | total=5"
+    }
+  ]
+}

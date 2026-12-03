@@ -1,0 +1,166 @@
+{
+  "ranking": [
+    {
+      "rank": 1,
+      "telp": "081200000035",
+      "nama": "Spasi Dalam",
+      "total": "2000000"
+    },
+    {
+      "rank": 2,
+      "telp": "081200000021",
+      "nama": "Rp Titik",
+      "total": "1250000"
+    },
+    {
+      "rank": 2,
+      "telp": "081200000022",
+      "nama": "Rp Koma",
+      "total": "1250000"
+    },
+    {
+      "rank": 2,
+      "telp": "081200000042",
+      "nama": "Koma Ganda",
+      "total": "1250000"
+    },
+    {
+      "rank": 5,
+      "telp": "081200000027",
+      "nama": "Teks Kecil",
+      "total": "750000"
+    },
+    {
+      "rank": 6,
+      "telp": "081200000036",
+      "nama": "RP Besar",
+      "total": "500000"
+    },
+    {
+      "rank": 7,
+      "telp": "081200000025",
+      "nama": "Angka Kecil",
+      "total": "251000"
+    },
+    {
+      "rank": 8,
+      "telp": "081200000038",
+      "nama": "Desimal Kecil",
+      "total": "12500"
+    },
+    {
+      "rank": 9,
+      "telp": "081200000024",
+      "nama": "Desimal Koma",
+      "total": "1500"
+    },
+    {
+      "rank": 10,
+      "telp": "081200000037",
+      "nama": "Desimal Titik",
+      "total": "1250.75"
+    },
+    {
+      "rank": 11,
+      "telp": "081200000023",
+      "nama": "Ribuan Titik",
+      "total": "1250"
+    },
+    {
+      "rank": 12,
+      "telp": "081200000028",
+      "nama": "Garis Bawah",
+      "total": "1000"
+    },
+    {
+      "rank": 12,
+      "telp": "081200000029",
+      "nama": "Eksponen",
+      "total": "1000"
+    },
+    {
+      "rank": 12,
+      "telp": "081200000040",
+      "nama": "Satu Koma",
+      "total": "1000"
+    },
+    {
+      "rank": 15,
+      "telp": "081200000026",
+      "nama": "Float Kecil",
+      "total": "500"
+    },
+    {
+      "rank": 16,
+      "telp": "081200000033",
+      "nama": "Kosong",
+      "total": "0"
+    },
+    {
+      "rank": 16,
+      "telp": "081200000034",
+      "nama": "Rp Saja",
+      "total": "0"
+    },
+    {
+      "rank": 16,
+      "telp": "081200000039",
+      "nama": "Boolean",
+      "total": "0"
+    },
+    {
+      "rank": 19,
+      "telp": "081200000030",
+      "nama": "Negatif",
+      "total": "-2000"
+    },
+    {
+      "rank": 20,
+      "telp": "081200000041",
+      "nama": "Teks Negatif",
+      "total": "-5000"
+    }
+  ],
+  "log": [
+    {
+      "row_no": 5,
+      "keterangan": "1.5 dikali 1000 -> 1500.0",
+      "isi_asli": "nama='Desimal Koma' | telp='081200000024' | total='1,5'"
+    },
+    {
+      "row_no": 6,
+      "keterangan": "250 dikali 1000 -> 250000",
+      "isi_asli": "nama='Angka Kecil' | telp='081200000025' | total=250"
+    },
+    {
+      "row_no": 7,
+      "keterangan": "0.5 dikali 1000 -> 500.0",
+      "isi_asli": "nama='Float Kecil' | telp='081200000026' | total=0.5"
+    },
+    {
+      "row_no": 8,
+      "keterangan": "750.0 dikali 1000 -> 750000.0",
+      "isi_asli": "nama='Teks Kecil' | telp='081200000027' | total='750'"
+    },
+    {
+      "row_no": 12,
+      "keterangan": "total tidak dikenali: 'abc', dilewati",
+      "isi_asli": "nama='Sampah' | telp='081200000031' | total='abc'"
+    },
+    {
+      "row_no": 13,
+      "keterangan": "total tidak dikenali: '1.250,50', dilewati",
+      "isi_asli": "nama='Format Campur' | telp='081200000032' | total='1.250,50'"
+    },
+    {
+      "row_no": 17,
+      "keterangan": "500.0 dikali 1000 -> 500000.0",
+      "isi_asli": "nama='RP Besar' | telp='081200000036' | total='RP.500'"
+    },
+    {
+      "row_no": 19,
+      "keterangan": "12.5 dikali 1000 -> 12500.0",
+      "isi_asli": "nama='Desimal Kecil' | telp='081200000038' | total='12.5'"
+    }
+  ]
+}
