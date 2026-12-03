@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Api\AdminController;
 use App\Http\Controllers\Api\CabangController;
 use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\ExportController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('dashboard/summary', [DashboardController::class, 'summary']);
@@ -21,3 +22,6 @@ Route::controller(CabangController::class)->prefix('cabang')->group(function ():
     Route::get('{id}/ranking', 'ranking');
     Route::get('{id}/catatan', 'catatan');
 });
+
+Route::get('cabang/{id}/export.xlsx', [ExportController::class, 'cabang']);
+Route::get('gabungan/export.xlsx', [ExportController::class, 'gabungan']);

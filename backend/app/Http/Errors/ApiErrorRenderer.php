@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Errors;
 
 use App\Application\Exceptions\ApplicationException;
+use App\Application\Exceptions\BelumAdaCabangException;
 use App\Application\Exceptions\CabangSudahAdaException;
 use App\Application\Exceptions\CabangTidakDitemukanException;
 use App\Application\Exceptions\FileBukanXlsxException;
@@ -46,6 +47,7 @@ final class ApiErrorRenderer
         NamaCabangTidakValidException::class => [Response::HTTP_UNPROCESSABLE_ENTITY, 'DATA_TIDAK_VALID'],
         CabangTidakDitemukanException::class => [Response::HTTP_NOT_FOUND, 'CABANG_TIDAK_DITEMUKAN'],
         KonfirmasiSalahException::class => [Response::HTTP_BAD_REQUEST, 'KONFIRMASI_SALAH'],
+        BelumAdaCabangException::class => [Response::HTTP_CONFLICT, 'BELUM_ADA_CABANG'],
     ];
 
     public function __construct(private readonly int $maxUploadMb) {}
