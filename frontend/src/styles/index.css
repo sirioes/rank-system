@@ -1,0 +1,33 @@
+@import "tailwindcss";
+@import "@fontsource-variable/hanken-grotesk";
+@import "@fontsource-variable/jetbrains-mono";
+@import "./tokens.css";
+
+@theme inline {
+  --color-page: var(--bg-page);
+  --color-card: var(--bg-card);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-mint: var(--accent-mint);
+  --color-yellow: var(--accent-yellow);
+  --color-green: var(--accent-green);
+  --color-teal: var(--accent-teal);
+  --color-teal-ink: var(--teal-ink);
+  --color-pill-dark: var(--pill-dark);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-on-accent: var(--on-accent);
+  --radius-panel: var(--radius-card);
+  --radius-tile: var(--radius-icon);
+  --shadow-panel: var(--shadow-card);
+}
+
+@layer base {
+  body {
+    background-color: var(--bg-page);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+}

@@ -1,0 +1,25 @@
+:root {
+  --bg-page: #d4ece8;
+  --bg-card: #eeeeee;
+  --ink: #212121;
+  --ink-muted: color-mix(in srgb, var(--ink) 70%, transparent);
+  --line: color-mix(in srgb, var(--ink) 10%, transparent);
+
+  --accent-mint: #32e0c4;
+  --accent-yellow: #f8de22;
+  --accent-green: #15b392;
+  --accent-teal: #0d7377;
+  --teal-ink: #0d7377;
+  --pill-dark: #212121;
+  --danger: #c5172e;
+  --warning: #b45309;
+  --on-accent: #ffffff;
+
+  --radius-card: 24px;
+  --radius-icon: 12px;
+  --radius-pill: 999px;
+  --shadow-card: 0 12px 24px rgba(0, 0, 0, 0.08);
+
+  --font-sans: "Hanken Grotesk Variable", "Hanken Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+}
