@@ -1,4 +1,4 @@
-import { ApiError, getJson, isClientError, postForm } from './client'
+import { ApiError, errorMessage, getJson, isClientError, postForm } from './client'
 
 function stubResponse(response: Response) {
   vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(response)))
@@ -37,6 +37,14 @@ describe('getJson', () => {
     expect(error.message).toBe('Server tidak dapat dihubungi.')
   })
 
+  it('menganggap error HTML dari server sebagai kesalahan server', async () => {
+    stubResponse(new Response('<html>Fatal error</html>', { status: 500 }))
+
+    const error = await captureError(getJson('/dashboard/summary'))
+
+    expect(error.code).toBe('KESALAHAN_SERVER')
+  })
+
   it('menolak respons sukses yang bukan JSON', async () => {
     stubResponse(new Response('<!doctype html>', { status: 200 }))
 
@@ -51,6 +59,15 @@ describe('getJson', () => {
     const error = await captureError(getJson('/cabang'))
 
     expect(error.code).toBe('JARINGAN_GAGAL')
+  })
+})
+
+describe('errorMessage', () => {
+  it('memakai pesan ApiError dan pesan cadangan untuk error lain', () => {
+    expect(errorMessage(new ApiError(404, 'CABANG_TIDAK_DITEMUKAN', 'Cabang tidak ditemukan.'))).toBe(
+      'Cabang tidak ditemukan.',
+    )
+    expect(errorMessage(new TypeError('Failed to fetch'))).toBe('Terjadi kesalahan pada server.')
   })
 })
 
