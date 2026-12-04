@@ -5,6 +5,7 @@ import { Skeleton } from './Skeleton'
 export type Column<Row> = {
   key: string
   header: string
+  headerHidden?: boolean
   align?: 'left' | 'right'
   className?: string
   render: (row: Row, index: number) => ReactNode
@@ -14,8 +15,9 @@ type DataTableProps<Row> = {
   caption: string
   columns: Column<Row>[]
   rows: Row[] | undefined
-  rowKey: (row: Row) => string | number
+  rowKey: (row: Row, index: number) => string | number
   isPending: boolean
+  isStale?: boolean
   error: Error | null
   onRetry: () => void
   empty: ReactNode
@@ -33,6 +35,7 @@ export function DataTable<Row>({
   rows,
   rowKey,
   isPending,
+  isStale = false,
   error,
   onRetry,
   empty,
@@ -57,12 +60,12 @@ export function DataTable<Row>({
                 scope="col"
                 className={`whitespace-nowrap px-3 pb-4 font-mono text-xs font-normal uppercase tracking-[0.12em] text-ink-muted first:pl-0 last:pr-0 ${alignClass(column.align)}`}
               >
-                {column.header}
+                {column.headerHidden === true ? <span className="sr-only">{column.header}</span> : column.header}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody>
+        <tbody className={isStale ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
           {isPending || rows === undefined
             ? Array.from({ length: SKELETON_ROWS }, (_, index) => (
                 <tr key={index} className="border-b border-line">
@@ -74,7 +77,7 @@ export function DataTable<Row>({
                 </tr>
               ))
             : rows.map((row, index) => (
-                <tr key={rowKey(row)} className="border-b border-line">
+                <tr key={rowKey(row, index)} className="border-b border-line">
                   {columns.map((column) => (
                     <td
                       key={column.key}

@@ -56,6 +56,7 @@ describe('DashboardPage', () => {
     expect(first).toHaveTextContent('Ada catatan · 4')
     expect(first).toHaveTextContent('3 Nov 2026, 09.15')
     expect(second).toHaveTextContent('Selesai')
+    expect(screen.getByRole('link', { name: 'Lihat rank Cabang Contoh Dua' })).toHaveAttribute('href', '/cabang/2')
   })
 
   it('menampilkan empty state bila belum ada cabang', async () => {
