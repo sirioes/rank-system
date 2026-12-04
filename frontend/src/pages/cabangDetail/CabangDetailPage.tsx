@@ -9,6 +9,7 @@ import { PageHeading } from '../../components/PageHeading'
 import { pillClass } from '../../components/pillStyles'
 import { Skeleton } from '../../components/Skeleton'
 import { StatCard } from '../../components/StatCard'
+import { UnduhButton } from '../../components/UnduhButton'
 import { formatAngka, formatTanggal } from '../../lib/format'
 import { CatatanTab } from './CatatanTab'
 import { RankingTab } from './RankingTab'
@@ -121,6 +122,7 @@ function DetailHeading({ detail }: { detail: DetailCabang | undefined }) {
   return (
     <PageHeading
       title={detail.nama}
+      actions={<UnduhButton id={String(detail.id)} nama={detail.nama} withIcon />}
       subtitle={
         <>
           <span className="font-mono">{detail.filename}</span>

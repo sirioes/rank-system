@@ -73,6 +73,7 @@ describe('CabangDetailPage', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Cabang Contoh' })).toBeInTheDocument()
     expect(screen.getByText('contoh.xlsx')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Unduh rekap Cabang Contoh' })).toBeEnabled()
     expect(screen.getByText('Contoh Satu · rank 1')).toBeInTheDocument()
     expect(screen.getByText('15.250.000')).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Catatan · 4' })).toBeInTheDocument()

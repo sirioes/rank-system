@@ -7,6 +7,7 @@ import type { DetailCabang, RingkasanCabang } from '../api/types'
 import { CountPill } from '../components/CountPill'
 import { type Column, DataTable } from '../components/DataTable'
 import { ErrorState } from '../components/ErrorState'
+import { GabungButton } from '../components/GabungButton'
 import { PageHeading } from '../components/PageHeading'
 import { pillClass } from '../components/pillStyles'
 import { PillButton } from '../components/PillButton'
@@ -14,6 +15,7 @@ import { StatCard } from '../components/StatCard'
 import { StatusBadge } from '../components/StatusBadge'
 import { TableCard } from '../components/TableCard'
 import { useToast } from '../components/toast/toastContext'
+import { UnduhButton } from '../components/UnduhButton'
 import { UploadDialog } from '../components/UploadDialog'
 import { formatAngka, formatRupiah, formatTanggal } from '../lib/format'
 
@@ -72,9 +74,16 @@ const CABANG_COLUMNS: Column<RingkasanCabang>[] = [
     headerHidden: true,
     align: 'right',
     render: (cabang) => (
-      <Link to={`/cabang/${String(cabang.id)}`} aria-label={`Lihat rank ${cabang.nama}`} className={pillClass('outline')}>
-        Lihat Rank
-      </Link>
+      <div className="flex justify-end gap-3">
+        <Link
+          to={`/cabang/${String(cabang.id)}`}
+          aria-label={`Lihat rank ${cabang.nama}`}
+          className={pillClass('outline')}
+        >
+          Lihat Rank
+        </Link>
+        <UnduhButton id={String(cabang.id)} nama={cabang.nama} />
+      </div>
     ),
   },
 ]
@@ -172,6 +181,7 @@ function CabangTable({ onUnggah }: { onUnggah: () => void }) {
 export function DashboardPage() {
   const [uploadOpen, setUploadOpen] = useState(false)
   const showToast = useToast()
+  const cabangCount = useCabangList().data?.items.length
 
   const openUpload = () => {
     setUploadOpen(true)
@@ -189,7 +199,12 @@ export function DashboardPage() {
       <PageHeading
         title="Rekap Ranking Belanja"
         subtitle="Unggah file Excel per cabang, lihat ranking, lalu gabungkan semuanya."
-        actions={<UnggahButton onClick={openUpload} />}
+        actions={
+          <>
+            <UnggahButton onClick={openUpload} />
+            <GabungButton cabangCount={cabangCount} />
+          </>
+        }
       />
       <DashboardStats />
       <CabangTable onUnggah={openUpload} />
