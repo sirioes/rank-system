@@ -183,6 +183,31 @@ describe('CabangDetailPage', () => {
     expect(screen.getByRole('link', { name: 'Kembali ke Dashboard' })).toHaveAttribute('href', '/')
   })
 
+  it('menghapus cabang lalu kembali ke dashboard', async () => {
+    const fetchMock = mockFetch({
+      [DETAIL_URL]: { status: 200, body: DETAIL },
+      [`${RANKING_URL}?page=1&page_size=50`]: ranking(1),
+      [`DELETE ${DETAIL_URL}`]: { status: 204, body: null },
+    })
+    renderDetail('/cabang/3?tab=catatan')
+    await screen.findByRole('heading', { level: 1, name: 'Cabang Contoh' })
+    fetchMock.mockClear()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Hapus' }))
+    expect(
+      screen.getByText('120 guide dan 130 baris data akan dihapus permanen dan tidak dapat dikembalikan.'),
+    ).toBeInTheDocument()
+    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Hapus' }))
+
+    await waitFor(() => {
+      expect(location()).toBe('/')
+    })
+    expect(await screen.findByText("Cabang 'Cabang Contoh' berhasil dihapus.")).toBeInTheDocument()
+    expect(fetchMock.mock.calls.map(([input, init]) => `${init?.method ?? 'GET'} ${requestUrl(input)}`)).toEqual([
+      `DELETE ${DETAIL_URL}`,
+    ])
+  })
+
   it('tidak memanggil API untuk id yang tidak valid', () => {
     const fetchMock = mockFetch({})
 

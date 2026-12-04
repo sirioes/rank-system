@@ -1,4 +1,4 @@
-import { ApiError, errorMessage, getJson, isClientError, postForm } from './client'
+import { ApiError, deleteRequest, errorMessage, getJson, isClientError, postForm, postJson } from './client'
 
 function stubResponse(response: Response) {
   vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(response)))
@@ -93,5 +93,42 @@ describe('postForm', () => {
     expect(input).toBe('/api/v1/cabang')
     expect(init?.method).toBe('POST')
     expect(init?.body).toBe(form)
+  })
+})
+
+describe('postJson', () => {
+  it('mengirim body JSON lewat POST', async () => {
+    const fetchMock = vi.fn<typeof fetch>(() => Promise.resolve(Response.json({ cabang_dihapus: 2 })))
+    vi.stubGlobal('fetch', fetchMock)
+
+    const body = await postJson<{ cabang_dihapus: number }>('/admin/bersihkan-data', { konfirmasi: 'HAPUS SEMUA' })
+
+    expect(body).toEqual({ cabang_dihapus: 2 })
+    const [input, init] = fetchMock.mock.calls[0] ?? []
+    expect(input).toBe('/api/v1/admin/bersihkan-data')
+    expect(init?.method).toBe('POST')
+    expect(init?.body).toBe('{"konfirmasi":"HAPUS SEMUA"}')
+    expect(init?.headers).toEqual({ Accept: 'application/json', 'Content-Type': 'application/json' })
+  })
+})
+
+describe('deleteRequest', () => {
+  it('menerima respons 204 tanpa body', async () => {
+    const fetchMock = vi.fn<typeof fetch>(() => Promise.resolve(new Response(null, { status: 204 })))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await expect(deleteRequest('/cabang/3')).resolves.toBeUndefined()
+
+    const [input, init] = fetchMock.mock.calls[0] ?? []
+    expect(input).toBe('/api/v1/cabang/3')
+    expect(init?.method).toBe('DELETE')
+  })
+
+  it('melempar ApiError dari server', async () => {
+    stubResponse(Response.json({ detail: 'Cabang tidak ditemukan.', code: 'CABANG_TIDAK_DITEMUKAN' }, { status: 404 }))
+
+    const error = await captureError(deleteRequest('/cabang/9'))
+
+    expect(error.code).toBe('CABANG_TIDAK_DITEMUKAN')
   })
 })

@@ -62,14 +62,16 @@ export function isClientError(error: unknown): boolean {
   return error instanceof ApiError && error.status >= 400 && error.status < 500
 }
 
-type SendInit = Omit<RequestInit, 'headers'>
+type SendInit = Omit<RequestInit, 'headers'> & {
+  contentType?: string
+}
 
-async function send(path: string, init: SendInit, accept: string): Promise<Response> {
+async function send(path: string, { contentType, ...init }: SendInit, accept: string): Promise<Response> {
   let response: Response
   try {
     response = await fetch(`${API_BASE}${path}`, {
       ...init,
-      headers: { Accept: accept },
+      headers: contentType === undefined ? { Accept: accept } : { Accept: accept, 'Content-Type': contentType },
     })
   } catch (error) {
     if (init.signal?.aborted === true) {
@@ -122,4 +124,12 @@ export async function getFile(path: string, accept: string): Promise<FileRespons
 
 export function postForm<T>(path: string, form: FormData): Promise<T> {
   return request<T>(path, { method: 'POST', body: form })
+}
+
+export function postJson<T>(path: string, body: unknown): Promise<T> {
+  return request<T>(path, { method: 'POST', body: JSON.stringify(body), contentType: JSON_MIME })
+}
+
+export async function deleteRequest(path: string): Promise<void> {
+  await send(path, { method: 'DELETE' }, JSON_MIME)
 }

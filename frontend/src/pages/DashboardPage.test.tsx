@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { mockFetch } from '../test/mockFetch'
 import { renderWithProviders } from '../test/renderWithProviders'
@@ -138,5 +138,74 @@ describe('DashboardPage unggah', () => {
     await screen.findByText('Belum ada cabang. Klik Unggah untuk memulai.')
 
     expect(screen.getAllByRole('button', { name: 'Unggah' })).toHaveLength(2)
+  })
+
+  it('menghapus cabang dari baris tabel', async () => {
+    const fetchMock = mockFetch({
+      '/api/v1/dashboard/summary': { status: 200, body: SUMMARY },
+      '/api/v1/cabang': { status: 200, body: CABANG },
+      '/api/v1/cabang/2': { status: 200, body: { ...CABANG.items[0], rows_ok: 2130 } },
+      'DELETE /api/v1/cabang/2': { status: 204, body: null },
+    })
+    renderWithProviders(<DashboardPage />)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Hapus Cabang Contoh Dua' }))
+    const dialog = screen.getByRole('dialog', { name: "Hapus cabang 'Cabang Contoh Dua'?" })
+    expect(await within(dialog).findByText(/389 guide dan 2.130 baris data/)).toBeInTheDocument()
+    fetchMock.mockClear()
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Hapus' }))
+
+    expect(await screen.findByText("Cabang 'Cabang Contoh Dua' berhasil dihapus.")).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith('/api/v1/cabang', expect.anything())
+    })
+    expect(fetchMock).toHaveBeenCalledWith('/api/v1/dashboard/summary', expect.anything())
+  })
+
+  it('membersihkan seluruh data setelah konfirmasi', async () => {
+    const fetchMock = mockFetch({
+      '/api/v1/dashboard/summary': { status: 200, body: SUMMARY },
+      '/api/v1/cabang': { status: 200, body: CABANG },
+      'POST /api/v1/admin/bersihkan-data': { status: 200, body: { cabang_dihapus: 2, baris_dihapus: 801 } },
+    })
+    renderWithProviders(<DashboardPage />)
+
+    await screen.findByText('2 cabang')
+    await userEvent.click(screen.getByRole('button', { name: 'Bersihkan Data' }))
+    const dialog = screen.getByRole('dialog', { name: 'Bersihkan seluruh data?' })
+    expect(within(dialog).getByText(/^2 cabang dan seluruh barisnya/)).toBeInTheDocument()
+    await userEvent.type(within(dialog).getByRole('textbox'), 'HAPUS SEMUA')
+    fetchMock.mockClear()
+    await userEvent.click(within(dialog).getByRole('button', { name: 'HAPUS SEMUA' }))
+
+    expect(await screen.findByText('Data berhasil dibersihkan.')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith('/api/v1/cabang', expect.anything())
+    })
+  })
+
+  it('mengaktifkan Bersihkan Data dari daftar cabang walau ringkasan gagal dimuat', async () => {
+    mockFetch({
+      '/api/v1/dashboard/summary': { status: 500, body: { detail: 'Terjadi kesalahan pada server.', code: 'KESALAHAN_SERVER' } },
+      '/api/v1/cabang': { status: 200, body: CABANG },
+    })
+    renderWithProviders(<DashboardPage />)
+
+    await screen.findByText('2 cabang')
+    expect(screen.getByRole('button', { name: 'Bersihkan Data' })).toBeEnabled()
+  })
+
+  it('menonaktifkan Bersihkan Data bila belum ada cabang', async () => {
+    mockFetch({
+      '/api/v1/dashboard/summary': { status: 200, body: EMPTY_SUMMARY },
+      '/api/v1/cabang': { status: 200, body: { items: [] } },
+    })
+    renderWithProviders(<DashboardPage />)
+
+    expect(screen.getByRole('button', { name: 'Bersihkan Data' })).toBeDisabled()
+    await screen.findByText('0 cabang')
+    expect(screen.getByRole('button', { name: 'Bersihkan Data' })).toBeDisabled()
   })
 })

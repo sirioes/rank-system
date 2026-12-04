@@ -1,5 +1,7 @@
 type Route = { status: number; body: unknown }
 
+const NO_CONTENT = 204
+
 export function requestUrl(input: RequestInfo | URL): string {
   if (typeof input === 'string') {
     return input
@@ -19,7 +21,7 @@ export function mockFetch(routes: Record<string, Route>) {
     }
 
     return Promise.resolve(
-      new Response(JSON.stringify(route.body), {
+      new Response(route.status === NO_CONTENT ? null : JSON.stringify(route.body), {
         status: route.status,
         headers: { 'Content-Type': 'application/json' },
       }),

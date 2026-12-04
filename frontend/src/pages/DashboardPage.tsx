@@ -1,13 +1,15 @@
-import { FileSpreadsheet, TriangleAlert, Upload, Users, Wallet } from 'lucide-react'
+import { Eraser, FileSpreadsheet, Trash2, TriangleAlert, Upload, Users, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useCabangList } from '../api/cabang'
 import { useDashboardSummary } from '../api/dashboard'
 import type { DetailCabang, RingkasanCabang } from '../api/types'
+import { BersihkanDataDialog } from '../components/BersihkanDataDialog'
 import { CountPill } from '../components/CountPill'
 import { type Column, DataTable } from '../components/DataTable'
 import { ErrorState } from '../components/ErrorState'
 import { GabungButton } from '../components/GabungButton'
+import { type CabangTarget, HapusCabangDialog } from '../components/HapusCabangDialog'
 import { PageHeading } from '../components/PageHeading'
 import { pillClass } from '../components/pillStyles'
 import { PillButton } from '../components/PillButton'
@@ -21,7 +23,10 @@ import { formatAngka, formatRupiah, formatTanggal } from '../lib/format'
 
 const RUPIAH_PREFIX = 'Rp'
 
-const CABANG_COLUMNS: Column<RingkasanCabang>[] = [
+const ICON_DANGER_CLASS =
+  'inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-danger text-danger transition hover:bg-danger/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal'
+
+const cabangColumns = (onHapus: (cabang: RingkasanCabang) => void): Column<RingkasanCabang>[] => [
   {
     key: 'no',
     header: 'No',
@@ -83,6 +88,16 @@ const CABANG_COLUMNS: Column<RingkasanCabang>[] = [
           Lihat Rank
         </Link>
         <UnduhButton id={String(cabang.id)} nama={cabang.nama} />
+        <button
+          type="button"
+          aria-label={`Hapus ${cabang.nama}`}
+          onClick={() => {
+            onHapus(cabang)
+          }}
+          className={ICON_DANGER_CLASS}
+        >
+          <Trash2 aria-hidden="true" size={16} />
+        </button>
       </div>
     ),
   },
@@ -150,7 +165,12 @@ function UnggahButton({ onClick }: { onClick: () => void }) {
   )
 }
 
-function CabangTable({ onUnggah }: { onUnggah: () => void }) {
+type CabangTableProps = {
+  onUnggah: () => void
+  onHapus: (cabang: RingkasanCabang) => void
+}
+
+function CabangTable({ onUnggah, onHapus }: CabangTableProps) {
   const cabang = useCabangList()
   const items = cabang.data?.items
 
@@ -161,7 +181,7 @@ function CabangTable({ onUnggah }: { onUnggah: () => void }) {
     >
       <DataTable
         caption="Daftar cabang terunggah"
-        columns={CABANG_COLUMNS}
+        columns={cabangColumns(onHapus)}
         rows={items}
         rowKey={(row) => row.id}
         isPending={cabang.isPending}
@@ -178,8 +198,19 @@ function CabangTable({ onUnggah }: { onUnggah: () => void }) {
   )
 }
 
+function BersihkanDataButton({ cabangCount, onClick }: { cabangCount: number | undefined; onClick: () => void }) {
+  return (
+    <PillButton variant="danger" disabled={cabangCount === undefined || cabangCount === 0} onClick={onClick}>
+      <Eraser aria-hidden="true" size={16} />
+      Bersihkan Data
+    </PillButton>
+  )
+}
+
 export function DashboardPage() {
   const [uploadOpen, setUploadOpen] = useState(false)
+  const [bersihkanOpen, setBersihkanOpen] = useState(false)
+  const [hapusTarget, setHapusTarget] = useState<CabangTarget | null>(null)
   const showToast = useToast()
   const cabangCount = useCabangList().data?.items.length
 
@@ -194,6 +225,14 @@ export function DashboardPage() {
     }
   }
 
+  const handleDeleted = (cabang: CabangTarget) => {
+    showToast(`Cabang '${cabang.nama}' berhasil dihapus.`)
+  }
+
+  const handleCleared = () => {
+    showToast('Data berhasil dibersihkan.')
+  }
+
   return (
     <>
       <PageHeading
@@ -203,12 +242,31 @@ export function DashboardPage() {
           <>
             <UnggahButton onClick={openUpload} />
             <GabungButton cabangCount={cabangCount} />
+            <BersihkanDataButton
+              cabangCount={cabangCount}
+              onClick={() => {
+                setBersihkanOpen(true)
+              }}
+            />
           </>
         }
       />
       <DashboardStats />
-      <CabangTable onUnggah={openUpload} />
+      <CabangTable onUnggah={openUpload} onHapus={setHapusTarget} />
       <UploadDialog open={uploadOpen} onOpenChange={setUploadOpen} onUploaded={handleUploaded} />
+      <HapusCabangDialog
+        cabang={hapusTarget}
+        onClose={() => {
+          setHapusTarget(null)
+        }}
+        onDeleted={handleDeleted}
+      />
+      <BersihkanDataDialog
+        open={bersihkanOpen}
+        onOpenChange={setBersihkanOpen}
+        cabangCount={cabangCount ?? 0}
+        onCleared={handleCleared}
+      />
     </>
   )
 }
