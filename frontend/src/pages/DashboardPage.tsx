@@ -1,14 +1,18 @@
-import { FileSpreadsheet, TriangleAlert, Users, Wallet } from 'lucide-react'
+import { FileSpreadsheet, TriangleAlert, Upload, Users, Wallet } from 'lucide-react'
+import { useState } from 'react'
 import { useCabangList } from '../api/cabang'
 import { useDashboardSummary } from '../api/dashboard'
-import type { RingkasanCabang } from '../api/types'
+import type { DetailCabang, RingkasanCabang } from '../api/types'
 import { CountPill } from '../components/CountPill'
 import { type Column, DataTable } from '../components/DataTable'
 import { ErrorState } from '../components/ErrorState'
 import { PageHeading } from '../components/PageHeading'
+import { PillButton } from '../components/PillButton'
 import { StatCard } from '../components/StatCard'
 import { StatusBadge } from '../components/StatusBadge'
 import { TableCard } from '../components/TableCard'
+import { useToast } from '../components/toast/toastContext'
+import { UploadDialog } from '../components/UploadDialog'
 import { formatAngka, formatRupiah, formatTanggal } from '../lib/format'
 
 const RUPIAH_PREFIX = 'Rp'
@@ -115,7 +119,16 @@ function DashboardStats() {
   )
 }
 
-function CabangTable() {
+function UnggahButton({ onClick }: { onClick: () => void }) {
+  return (
+    <PillButton onClick={onClick}>
+      <Upload aria-hidden="true" size={16} />
+      Unggah
+    </PillButton>
+  )
+}
+
+function CabangTable({ onUnggah }: { onUnggah: () => void }) {
   const cabang = useCabangList()
   const items = cabang.data?.items
 
@@ -132,21 +145,42 @@ function CabangTable() {
         isPending={cabang.isPending}
         error={cabang.error}
         onRetry={() => void cabang.refetch()}
-        empty={<p className="py-10 text-center text-ink-muted">Belum ada cabang. Klik Unggah untuk memulai.</p>}
+        empty={
+          <div className="flex flex-col items-center gap-4 py-10 text-center">
+            <p className="text-ink-muted">Belum ada cabang. Klik Unggah untuk memulai.</p>
+            <UnggahButton onClick={onUnggah} />
+          </div>
+        }
       />
     </TableCard>
   )
 }
 
 export function DashboardPage() {
+  const [uploadOpen, setUploadOpen] = useState(false)
+  const showToast = useToast()
+
+  const openUpload = () => {
+    setUploadOpen(true)
+  }
+
+  const handleUploaded = (cabang: DetailCabang) => {
+    showToast(`Cabang '${cabang.nama}' berhasil diunggah.`)
+    if (cabang.peringatan !== null) {
+      showToast(cabang.peringatan, 'warning')
+    }
+  }
+
   return (
     <>
       <PageHeading
         title="Rekap Ranking Belanja"
         subtitle="Unggah file Excel per cabang, lihat ranking, lalu gabungkan semuanya."
+        actions={<UnggahButton onClick={openUpload} />}
       />
       <DashboardStats />
-      <CabangTable />
+      <CabangTable onUnggah={openUpload} />
+      <UploadDialog open={uploadOpen} onOpenChange={setUploadOpen} onUploaded={handleUploaded} />
     </>
   )
 }

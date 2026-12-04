@@ -87,7 +87,52 @@ describe('DashboardPage', () => {
 
     await userEvent.click(within(alert).getByRole('button', { name: 'Coba lagi' }))
 
-    const cabangCalls = fetchMock.mock.calls.filter(([input]) => input === '/api/v1/cabang')
+    const cabangCalls = fetchMock.mock.calls.filter(([input, init]) => input === '/api/v1/cabang' && init?.method === undefined)
     expect(cabangCalls).toHaveLength(2)
+  })
+})
+
+describe('DashboardPage unggah', () => {
+  it('menampilkan toast sukses dan peringatan setelah unggah', async () => {
+    mockFetch({
+      '/api/v1/dashboard/summary': { status: 200, body: EMPTY_SUMMARY },
+      '/api/v1/cabang': { status: 200, body: { items: [] } },
+      'POST /api/v1/cabang': {
+        status: 201,
+        body: {
+          ...CABANG.items[1],
+          belanja_tertinggi: 750000,
+          rows_ok: 3,
+          rows_skipped: 0,
+          peringatan: "File ini identik dengan cabang 'Cabang Contoh Dua'.",
+        },
+      },
+    })
+    const user = userEvent.setup()
+    renderWithProviders(<DashboardPage />)
+
+    const [headerButton] = await screen.findAllByRole('button', { name: 'Unggah' })
+    if (headerButton === undefined) {
+      throw new Error('Tombol Unggah tidak ditemukan')
+    }
+    await user.click(headerButton)
+    await user.upload(screen.getByLabelText(/Seret file ke sini/), new File(['isi'], 'contoh-satu.xlsx'))
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Unggah' }))
+
+    expect(await screen.findByText("Cabang 'Cabang Contoh Satu' berhasil diunggah.")).toBeInTheDocument()
+    expect(screen.getByText("File ini identik dengan cabang 'Cabang Contoh Dua'.")).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('menampilkan tombol Unggah di empty state', async () => {
+    mockFetch({
+      '/api/v1/dashboard/summary': { status: 200, body: EMPTY_SUMMARY },
+      '/api/v1/cabang': { status: 200, body: { items: [] } },
+    })
+    renderWithProviders(<DashboardPage />)
+
+    await screen.findByText('Belum ada cabang. Klik Unggah untuk memulai.')
+
+    expect(screen.getAllByRole('button', { name: 'Unggah' })).toHaveLength(2)
   })
 })

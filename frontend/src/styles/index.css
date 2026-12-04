@@ -24,6 +24,10 @@
 }
 
 @layer base {
+  html {
+    scrollbar-gutter: stable;
+  }
+
   body {
     background-color: var(--bg-page);
     color: var(--ink);

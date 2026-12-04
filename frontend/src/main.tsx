@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 import { isClientError } from './api/client'
 import { App } from './App'
+import { ToastProvider } from './components/toast/ToastProvider'
 import './styles/index.css'
 
 const ROUTER_BASENAME = '/app'
@@ -26,9 +27,11 @@ if (root === null) {
 createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter basename={ROUTER_BASENAME}>
-        <App />
-      </BrowserRouter>
+      <ToastProvider>
+        <BrowserRouter basename={ROUTER_BASENAME}>
+          <App />
+        </BrowserRouter>
+      </ToastProvider>
     </QueryClientProvider>
   </StrictMode>,
 )
