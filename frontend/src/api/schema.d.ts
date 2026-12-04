@@ -169,6 +169,10 @@ export interface components {
             total_belanja: number;
             catatan: number;
             belanja_tertinggi: number;
+            guide_teratas: {
+                telp: string;
+                nama: string;
+            } | null;
             rows_ok: number;
             rows_skipped: number;
             peringatan: string | null;

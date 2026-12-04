@@ -7,6 +7,7 @@ namespace App\Infrastructure\Persistence;
 use App\Application\Cabang\Query\CabangQuery;
 use App\Application\Cabang\Query\CatatanBaris;
 use App\Application\Cabang\Query\DetailCabang;
+use App\Application\Cabang\Query\GuideTeratas;
 use App\Application\Cabang\Query\Halaman;
 use App\Application\Cabang\Query\RingkasanCabang;
 use App\Application\Cabang\Query\RingkasanDashboard;
@@ -41,9 +42,12 @@ final class SqlCabangQuery implements CabangQuery
             return null;
         }
 
+        $teratas = $this->teratas($id);
+
         return new DetailCabang(
             $this->ringkasan($row),
-            $this->belanjaTertinggi($id),
+            $teratas === null ? 0 : Column::int($teratas, 'total_scaled'),
+            $teratas === null ? null : $this->guideTeratas($id, Column::string($teratas, 'telp')),
             Column::int($row, 'rows_ok'),
             Column::int($row, 'rows_skipped'),
         );
@@ -123,16 +127,26 @@ final class SqlCabangQuery implements CabangQuery
         );
     }
 
-    private function belanjaTertinggi(int $cabangId): int
+    private function teratas(int $cabangId): ?object
     {
-        $row = DB::query()
-            ->fromSub(
-                DB::table('transaksi')->selectRaw('SUM(total_scaled) AS total')->where('cabang_id', $cabangId)->groupBy('telp'),
-                'per_telp',
-            )
-            ->selectRaw('COALESCE(MAX(total), 0) AS tertinggi')
+        return DB::table('transaksi')
+            ->selectRaw('telp, SUM(total_scaled) AS total_scaled')
+            ->where('cabang_id', $cabangId)
+            ->groupBy('telp')
+            ->orderByDesc('total_scaled')
+            ->orderByRaw('MIN(id)')
             ->first();
+    }
 
-        return $row === null ? 0 : Column::int($row, 'tertinggi');
+    private function guideTeratas(int $cabangId, string $telp): GuideTeratas
+    {
+        $nama = DB::table('transaksi')
+            ->where('cabang_id', $cabangId)
+            ->where('telp', $telp)
+            ->where('nama', '<>', '')
+            ->orderBy('id')
+            ->value('nama');
+
+        return new GuideTeratas($telp, is_string($nama) ? $nama : '');
     }
 }
