@@ -1,11 +1,13 @@
 import * as Dialog from '@radix-ui/react-dialog'
-import { FileSpreadsheet, LoaderCircle, Upload, X } from 'lucide-react'
+import { FileSpreadsheet, Upload } from 'lucide-react'
 import { type ChangeEvent, type DragEvent, type SubmitEvent, useState } from 'react'
 import { type UnggahCabangInput, useUnggahCabang } from '../api/cabang'
 import { ApiError } from '../api/client'
 import type { DetailCabang } from '../api/types'
 import { formatAngka } from '../lib/format'
 import { MAX_UPLOAD_MB, XLSX_EXTENSION, namaFromFilename, validateUploadFile } from '../lib/uploadFile'
+import { Modal, ModalPanel } from './Modal'
+import { PendingLabel } from './PendingLabel'
 import { PillButton } from './PillButton'
 
 const CABANG_SUDAH_ADA = 'CABANG_SUDAH_ADA'
@@ -135,33 +137,7 @@ function UploadDialogContent({ onClose, onUploaded }: { onClose: () => void; onU
   const namaTampil = nama.trim() !== '' ? nama.trim() : file === null ? '' : namaFromFilename(file.name)
 
   return (
-    <Dialog.Content
-      aria-busy={pending}
-      onEscapeKeyDown={(event) => {
-        if (pending) {
-          event.preventDefault()
-        }
-      }}
-      onInteractOutside={(event) => {
-        if (pending) {
-          event.preventDefault()
-        }
-      }}
-      className="fixed left-1/2 top-1/2 z-40 max-h-[calc(100vh-3rem)] w-[min(32rem,calc(100vw-3rem))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-panel bg-card p-8 shadow-panel focus:outline-none"
-    >
-      <div className="mb-6 flex items-start justify-between gap-4">
-        <Dialog.Title className="text-xl font-bold text-ink">
-          {step === 'form' ? 'Unggah Cabang' : 'Cabang sudah ada'}
-        </Dialog.Title>
-        <Dialog.Close
-          aria-label="Tutup"
-          disabled={pending}
-          className="rounded-sm text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <X aria-hidden="true" size={20} />
-        </Dialog.Close>
-      </div>
-
+    <ModalPanel title={step === 'form' ? 'Unggah Cabang' : 'Cabang sudah ada'} pending={pending}>
       {step === 'form' ? (
         <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-5">
           <Dialog.Description className="text-sm text-ink-muted">
@@ -197,10 +173,7 @@ function UploadDialogContent({ onClose, onUploaded }: { onClose: () => void; onU
             </Dialog.Close>
             <PillButton type="submit" disabled={pending}>
               {pending ? (
-                <>
-                  <LoaderCircle aria-hidden="true" size={16} className="animate-spin" />
-                  Memproses…
-                </>
+                <PendingLabel>Memproses…</PendingLabel>
               ) : (
                 <>
                   <Upload aria-hidden="true" size={16} />
@@ -235,10 +208,7 @@ function UploadDialogContent({ onClose, onUploaded }: { onClose: () => void; onU
               }}
             >
               {pending ? (
-                <>
-                  <LoaderCircle aria-hidden="true" size={16} className="animate-spin" />
-                  Memproses…
-                </>
+                <PendingLabel>Memproses…</PendingLabel>
               ) : (
                 'Timpa'
               )}
@@ -246,22 +216,19 @@ function UploadDialogContent({ onClose, onUploaded }: { onClose: () => void; onU
           </div>
         </div>
       )}
-    </Dialog.Content>
+    </ModalPanel>
   )
 }
 
 export function UploadDialog({ open, onOpenChange, onUploaded }: UploadDialogProps) {
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-ink/40" />
-        <UploadDialogContent
-          onClose={() => {
-            onOpenChange(false)
-          }}
-          onUploaded={onUploaded}
-        />
-      </Dialog.Portal>
-    </Dialog.Root>
+    <Modal open={open} onOpenChange={onOpenChange}>
+      <UploadDialogContent
+        onClose={() => {
+          onOpenChange(false)
+        }}
+        onUploaded={onUploaded}
+      />
+    </Modal>
   )
 }

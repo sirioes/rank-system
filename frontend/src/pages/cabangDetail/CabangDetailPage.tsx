@@ -1,14 +1,18 @@
 import * as Tabs from '@radix-ui/react-tabs'
-import { TrendingUp, TriangleAlert, Users, Wallet } from 'lucide-react'
-import { Link, useParams } from 'react-router'
-import { useCabangDetail } from '../../api/cabang'
+import { Trash2, TrendingUp, TriangleAlert, Users, Wallet } from 'lucide-react'
+import { useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router'
+import { CABANG_TIDAK_DITEMUKAN, useCabangDetail } from '../../api/cabang'
 import { ApiError } from '../../api/client'
 import type { DetailCabang } from '../../api/types'
 import { ErrorState } from '../../components/ErrorState'
+import { type CabangTarget, HapusCabangDialog } from '../../components/HapusCabangDialog'
 import { PageHeading } from '../../components/PageHeading'
 import { pillClass } from '../../components/pillStyles'
+import { PillButton } from '../../components/PillButton'
 import { Skeleton } from '../../components/Skeleton'
 import { StatCard } from '../../components/StatCard'
+import { useToast } from '../../components/toast/toastContext'
 import { UnduhButton } from '../../components/UnduhButton'
 import { formatAngka, formatTanggal } from '../../lib/format'
 import { CatatanTab } from './CatatanTab'
@@ -17,7 +21,6 @@ import { SearchBox } from './SearchBox'
 import { useDetailSearchParams } from './useDetailSearchParams'
 
 const ID_PATTERN = /^[0-9]{1,18}$/
-const CABANG_TIDAK_DITEMUKAN = 'CABANG_TIDAK_DITEMUKAN'
 const RUPIAH_PREFIX = 'Rp'
 
 const TAB_TRIGGER_CLASS =
@@ -109,7 +112,7 @@ function DetailStats({ detail }: { detail: DetailCabang | undefined }) {
   )
 }
 
-function DetailHeading({ detail }: { detail: DetailCabang | undefined }) {
+function DetailHeading({ detail, onHapus }: { detail: DetailCabang | undefined; onHapus: () => void }) {
   if (detail === undefined) {
     return (
       <div className="flex flex-col gap-3 pt-2" aria-busy="true">
@@ -122,7 +125,15 @@ function DetailHeading({ detail }: { detail: DetailCabang | undefined }) {
   return (
     <PageHeading
       title={detail.nama}
-      actions={<UnduhButton id={String(detail.id)} nama={detail.nama} withIcon />}
+      actions={
+        <>
+          <UnduhButton id={String(detail.id)} nama={detail.nama} withIcon />
+          <PillButton variant="danger" onClick={onHapus}>
+            <Trash2 aria-hidden="true" size={16} />
+            Hapus
+          </PillButton>
+        </>
+      }
       subtitle={
         <>
           <span className="font-mono">{detail.filename}</span>
@@ -136,6 +147,9 @@ function DetailHeading({ detail }: { detail: DetailCabang | undefined }) {
 function CabangDetail({ id }: { id: string }) {
   const detail = useCabangDetail(id)
   const { tab, q, page, setTab, setQ, setPage } = useDetailSearchParams()
+  const [hapusOpen, setHapusOpen] = useState(false)
+  const navigate = useNavigate()
+  const showToast = useToast()
 
   if (detail.error instanceof ApiError && detail.error.code === CABANG_TIDAK_DITEMUKAN) {
     return <NotFound />
@@ -152,7 +166,12 @@ function CabangDetail({ id }: { id: string }) {
         </section>
       ) : (
         <>
-          <DetailHeading detail={data} />
+          <DetailHeading
+            detail={data}
+            onHapus={() => {
+              setHapusOpen(true)
+            }}
+          />
           <DetailStats detail={data} />
         </>
       )}
@@ -182,6 +201,16 @@ function CabangDetail({ id }: { id: string }) {
           </Tabs.Content>
         </Tabs.Root>
       </section>
+      <HapusCabangDialog
+        cabang={hapusOpen && data !== undefined ? data : null}
+        onClose={() => {
+          setHapusOpen(false)
+        }}
+        onDeleted={(cabang: CabangTarget) => {
+          void navigate('/', { replace: true })
+          showToast(`Cabang '${cabang.nama}' berhasil dihapus.`)
+        }}
+      />
     </>
   )
 }
