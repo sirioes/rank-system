@@ -47,12 +47,15 @@ export function isClientError(error: unknown): boolean {
   return error instanceof ApiError && error.status >= 400 && error.status < 500
 }
 
-export async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
+async function request<T>(path: string, init: Omit<RequestInit, 'headers'>): Promise<T> {
   let response: Response
   try {
-    response = await fetch(`${API_BASE}${path}`, { headers: { Accept: 'application/json' }, signal })
+    response = await fetch(`${API_BASE}${path}`, {
+      ...init,
+      headers: { Accept: 'application/json' },
+    })
   } catch (error) {
-    if (signal?.aborted === true) {
+    if (init.signal?.aborted === true) {
       throw error
     }
     throw new ApiError(0, NETWORK_CODE, NETWORK_DETAIL)
@@ -68,4 +71,12 @@ export async function getJson<T>(path: string, signal?: AbortSignal): Promise<T>
   }
 
   return body as T
+}
+
+export function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
+  return request<T>(path, { signal })
+}
+
+export function postForm<T>(path: string, form: FormData): Promise<T> {
+  return request<T>(path, { method: 'POST', body: form })
 }

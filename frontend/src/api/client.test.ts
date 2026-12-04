@@ -1,4 +1,4 @@
-import { ApiError, getJson, isClientError } from './client'
+import { ApiError, getJson, isClientError, postForm } from './client'
 
 function stubResponse(response: Response) {
   vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(response)))
@@ -59,5 +59,22 @@ describe('isClientError', () => {
     expect(isClientError(new ApiError(403, 'ASAL_TIDAK_DIIZINKAN', 'x'))).toBe(true)
     expect(isClientError(new ApiError(500, 'KESALAHAN_SERVER', 'x'))).toBe(false)
     expect(isClientError(new Error('x'))).toBe(false)
+  })
+})
+
+describe('postForm', () => {
+  it('mengirim FormData lewat POST', async () => {
+    const fetchMock = vi.fn<typeof fetch>(() => Promise.resolve(Response.json({ id: 1 }, { status: 201 })))
+    vi.stubGlobal('fetch', fetchMock)
+    const form = new FormData()
+    form.append('nama', 'Cabang Contoh')
+
+    const body = await postForm<{ id: number }>('/cabang', form)
+
+    expect(body).toEqual({ id: 1 })
+    const [input, init] = fetchMock.mock.calls[0] ?? []
+    expect(input).toBe('/api/v1/cabang')
+    expect(init?.method).toBe('POST')
+    expect(init?.body).toBe(form)
   })
 })
