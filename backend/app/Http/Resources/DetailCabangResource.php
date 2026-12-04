@@ -19,16 +19,27 @@ final class DetailCabangResource extends JsonResource
     }
 
     /**
-     * @return array<string, int|float|string|null>
+     * @return array<string, int|float|string|array{telp: string, nama: string}|null>
      */
     public function toArray(Request $request): array
     {
         return [
             ...(new CabangResource($this->detail->ringkasan))->toArray($request),
             'belanja_tertinggi' => Nominal::fromScaled($this->detail->belanjaTertinggiScaled),
+            'guide_teratas' => $this->guideTeratas(),
             'rows_ok' => $this->detail->rowsOk,
             'rows_skipped' => $this->detail->rowsSkipped,
             'peringatan' => $this->peringatan,
         ];
+    }
+
+    /**
+     * @return array{telp: string, nama: string}|null
+     */
+    private function guideTeratas(): ?array
+    {
+        $guide = $this->detail->guideTeratas;
+
+        return $guide === null ? null : ['telp' => $guide->telp, 'nama' => $guide->nama];
     }
 }

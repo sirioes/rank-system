@@ -75,6 +75,7 @@ it('uploads a cabang and returns its summary', function (): void {
         'total_belanja' => 2850000,
         'catatan' => 2,
         'belanja_tertinggi' => 1000000,
+        'guide_teratas' => ['telp' => '081200000001', 'nama' => 'Guide Satu'],
         'rows_ok' => 6,
         'rows_skipped' => 1,
         'peringatan' => null,
@@ -211,7 +212,45 @@ it('shows the detail of one cabang', function (): void {
 
     getJson("/api/v1/cabang/{$id}")
         ->assertOk()
-        ->assertJson(['id' => $id, 'nama' => 'Cabang Contoh', 'guide' => 5, 'belanja_tertinggi' => 1000000]);
+        ->assertJson(['id' => $id, 'nama' => 'Cabang Contoh', 'guide' => 5, 'belanja_tertinggi' => 1000000])
+        ->assertJsonPath('guide_teratas', ['telp' => '081200000001', 'nama' => 'Guide Satu']);
+});
+
+it('picks the first inserted guide as top guide on a tie at rank 1', function (): void {
+    $id = idCabang(unggah(rows: [
+        ['nama', 'telp', 'total belanja'],
+        ['Guide Dua', '081200000002', 750000],
+        ['Guide Satu', '081200000001', 750000],
+    ]));
+
+    getJson("/api/v1/cabang/{$id}")
+        ->assertOk()
+        ->assertJsonPath('belanja_tertinggi', 750000)
+        ->assertJsonPath('guide_teratas', ['telp' => '081200000002', 'nama' => 'Guide Dua']);
+});
+
+it('uses the first non-empty nama of the top guide', function (): void {
+    $id = idCabang(unggah(rows: [
+        ['nama', 'telp', 'total belanja'],
+        ['', '081200000001', 500000],
+        ['Guide Satu', '081200000001', 500000],
+        ['', '081200000002', 100000],
+    ]));
+
+    getJson("/api/v1/cabang/{$id}")
+        ->assertOk()
+        ->assertJsonPath('guide_teratas', ['telp' => '081200000001', 'nama' => 'Guide Satu']);
+});
+
+it('returns an empty nama when the top guide has none', function (): void {
+    $id = idCabang(unggah(rows: [
+        ['nama', 'telp', 'total belanja'],
+        ['', '081200000001', 500000],
+    ]));
+
+    getJson("/api/v1/cabang/{$id}")
+        ->assertOk()
+        ->assertJsonPath('guide_teratas', ['telp' => '081200000001', 'nama' => '']);
 });
 
 it('ranks guides with competition ranking', function (): void {

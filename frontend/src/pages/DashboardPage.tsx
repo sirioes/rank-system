@@ -1,5 +1,6 @@
 import { FileSpreadsheet, TriangleAlert, Upload, Users, Wallet } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { useCabangList } from '../api/cabang'
 import { useDashboardSummary } from '../api/dashboard'
 import type { DetailCabang, RingkasanCabang } from '../api/types'
@@ -7,6 +8,7 @@ import { CountPill } from '../components/CountPill'
 import { type Column, DataTable } from '../components/DataTable'
 import { ErrorState } from '../components/ErrorState'
 import { PageHeading } from '../components/PageHeading'
+import { pillClass } from '../components/pillStyles'
 import { PillButton } from '../components/PillButton'
 import { StatCard } from '../components/StatCard'
 import { StatusBadge } from '../components/StatusBadge'
@@ -63,6 +65,17 @@ const CABANG_COLUMNS: Column<RingkasanCabang>[] = [
     header: 'Diunggah',
     className: 'whitespace-nowrap text-ink',
     render: (cabang) => <time dateTime={cabang.uploaded_at}>{formatTanggal(cabang.uploaded_at)}</time>,
+  },
+  {
+    key: 'aksi',
+    header: 'Aksi',
+    headerHidden: true,
+    align: 'right',
+    render: (cabang) => (
+      <Link to={`/cabang/${String(cabang.id)}`} aria-label={`Lihat rank ${cabang.nama}`} className={pillClass('outline')}>
+        Lihat Rank
+      </Link>
+    ),
   },
 ]
 

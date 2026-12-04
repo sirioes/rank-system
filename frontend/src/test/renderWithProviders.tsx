@@ -1,10 +1,16 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
 import type { ReactElement } from 'react'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, Route, Routes } from 'react-router'
 import { ToastProvider } from '../components/toast/ToastProvider'
+import { LocationProbe } from './LocationProbe'
 
-export function renderWithProviders(ui: ReactElement) {
+type RenderOptions = {
+  path?: string
+  url?: string
+}
+
+export function renderWithProviders(ui: ReactElement, { path = '/', url = '/' }: RenderOptions = {}) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
@@ -12,7 +18,13 @@ export function renderWithProviders(ui: ReactElement) {
   return render(
     <QueryClientProvider client={queryClient}>
       <ToastProvider>
-        <MemoryRouter>{ui}</MemoryRouter>
+        <MemoryRouter initialEntries={[url]}>
+          <Routes>
+            <Route path={path} element={ui} />
+            <Route path="*" element={null} />
+          </Routes>
+          <LocationProbe />
+        </MemoryRouter>
       </ToastProvider>
     </QueryClientProvider>,
   )
