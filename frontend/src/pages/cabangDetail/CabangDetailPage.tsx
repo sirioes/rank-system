@@ -77,7 +77,7 @@ function DetailStats({ detail }: { detail: DetailCabang | undefined }) {
       <StatCard
         label="Guide"
         value={loading ? '' : formatAngka(detail.guide)}
-        caption="Telp unik di cabang ini"
+        caption="Telp di cabang ini"
         icon={Users}
         tone="mint"
         loading={loading}
@@ -101,7 +101,7 @@ function DetailStats({ detail }: { detail: DetailCabang | undefined }) {
         loading={loading}
       />
       <StatCard
-        label="Catatan"
+        label="Invalid Data"
         value={loading ? '' : formatAngka(detail.catatan)}
         caption="Baris dilewati / dikoreksi"
         icon={TriangleAlert}
@@ -188,7 +188,7 @@ function CabangDetail({ id }: { id: string }) {
                 Ranking
               </Tabs.Trigger>
               <Tabs.Trigger value="catatan" className={TAB_TRIGGER_CLASS}>
-                {data === undefined ? 'Catatan' : `Catatan · ${formatAngka(data.catatan)}`}
+                {data === undefined ? 'Invalid Data' : `Invalid Data · ${formatAngka(data.catatan)}`}
               </Tabs.Trigger>
             </Tabs.List>
             {tab === 'ranking' && <SearchBox q={q} onSearch={setQ} />}

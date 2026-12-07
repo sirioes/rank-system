@@ -64,7 +64,7 @@ const cabangColumns = (onHapus: (cabang: RingkasanCabang) => void): Column<Ringk
       cabang.catatan === 0 ? (
         <StatusBadge tone="success">Selesai</StatusBadge>
       ) : (
-        <StatusBadge tone="warning">{`Ada catatan · ${formatAngka(cabang.catatan)}`}</StatusBadge>
+        <StatusBadge tone="warning">{`Ada invalid data · ${formatAngka(cabang.catatan)}`}</StatusBadge>
       ),
   },
   {
@@ -82,10 +82,10 @@ const cabangColumns = (onHapus: (cabang: RingkasanCabang) => void): Column<Ringk
       <div className="flex justify-end gap-3">
         <Link
           to={`/cabang/${String(cabang.id)}`}
-          aria-label={`Lihat rank ${cabang.nama}`}
+          aria-label={`Detail ${cabang.nama}`}
           className={pillClass('outline')}
         >
-          Lihat Rank
+          Detail
         </Link>
         <UnduhButton id={String(cabang.id)} nama={cabang.nama} />
         <button
@@ -128,9 +128,9 @@ function DashboardStats() {
         loading={loading}
       />
       <StatCard
-        label="Guide Unik"
+        label="Guide"
         value={loading ? '' : formatAngka(data.guide_unik)}
-        caption="Telp unik, semua cabang"
+        caption="Telp, semua cabang"
         icon={Users}
         tone="yellow"
         loading={loading}
@@ -236,7 +236,7 @@ export function DashboardPage() {
   return (
     <>
       <PageHeading
-        title="Rekap Ranking Belanja"
+        title="Ranking Guide"
         subtitle="Unggah file Excel per cabang, lihat ranking, lalu gabungkan semuanya."
         actions={
           <>

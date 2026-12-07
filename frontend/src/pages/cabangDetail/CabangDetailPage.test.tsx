@@ -76,7 +76,7 @@ describe('CabangDetailPage', () => {
     expect(screen.getByRole('button', { name: 'Unduh rekap Cabang Contoh' })).toBeEnabled()
     expect(screen.getByText('Contoh Satu · no 1')).toBeInTheDocument()
     expect(screen.getByText('15.250.000')).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'Catatan · 4' })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Invalid Data · 4' })).toBeInTheDocument()
 
     const rows = within(await screen.findByRole('table')).getAllByRole('row')
     expect(rows).toHaveLength(5)
@@ -144,7 +144,7 @@ describe('CabangDetailPage', () => {
     expect(await screen.findByText('Menampilkan 51–100 dari 120 · Halaman 2 dari 3')).toBeInTheDocument()
   })
 
-  it('menampilkan catatan di tab Catatan', async () => {
+  it('menampilkan invalid data di tab Invalid Data', async () => {
     mockFetch({
       [DETAIL_URL]: { status: 200, body: DETAIL },
       [`${RANKING_URL}?q=0812&page=2&page_size=50`]: ranking(2),
@@ -153,7 +153,7 @@ describe('CabangDetailPage', () => {
     const user = userEvent.setup()
     renderDetail('/cabang/3?q=0812&page=2')
 
-    await user.click(await screen.findByRole('tab', { name: 'Catatan · 4' }))
+    await user.click(await screen.findByRole('tab', { name: 'Invalid Data · 4' }))
 
     expect(location()).toBe('/cabang/3?q=0812&tab=catatan')
     expect(await screen.findByText('250 dikali 1000 -> 250000')).toBeInTheDocument()

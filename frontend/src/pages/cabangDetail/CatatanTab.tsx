@@ -38,7 +38,7 @@ export function CatatanTab({ id, page, onPageChange }: CatatanTabProps) {
   return (
     <>
       <DataTable
-        caption="Catatan baris yang dilewati atau dikoreksi"
+        caption="Invalid data: baris yang dilewati atau dikoreksi"
         columns={CATATAN_COLUMNS}
         rows={data?.items}
         rowKey={(_, index) => index}
@@ -48,7 +48,7 @@ export function CatatanTab({ id, page, onPageChange }: CatatanTabProps) {
         onRetry={() => void catatan.refetch()}
         empty={
           <p className="py-10 text-center text-ink-muted">
-            {page > 1 ? 'Tidak ada data di halaman ini.' : 'Tidak ada catatan.'}
+            {page > 1 ? 'Tidak ada data di halaman ini.' : 'Tidak ada invalid data.'}
           </p>
         }
       />
