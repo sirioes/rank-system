@@ -59,7 +59,7 @@ function Dropzone({ file, disabled, onSelect }: { file: File | null; disabled: b
         }
       }}
       onDrop={handleDrop}
-      className={`flex cursor-pointer flex-col items-center gap-2 rounded-tile border-2 border-dashed px-6 py-8 text-center transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-teal ${dragging ? 'border-teal bg-mint/10' : 'border-line'}`}
+      className={`flex cursor-pointer flex-col items-center gap-2 rounded-tile border-2 border-dashed px-4 py-6 text-center sm:px-6 sm:py-8 transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-teal ${dragging ? 'border-teal bg-mint/10' : 'border-line'}`}
     >
       <input
         type="file"
@@ -165,7 +165,7 @@ function UploadDialogContent({ onClose, onUploaded }: { onClose: () => void; onU
               {error}
             </p>
           )}
-          <div className="flex justify-end gap-3">
+          <div className="flex flex-wrap justify-end gap-3 max-sm:[&>*]:flex-1">
             <Dialog.Close asChild>
               <PillButton variant="outline" disabled={pending}>
                 Batal
@@ -188,7 +188,7 @@ function UploadDialogContent({ onClose, onUploaded }: { onClose: () => void; onU
           <Dialog.Description className="text-ink">
             {`Cabang '${namaTampil}' sudah ada. Timpa dengan file ini?`}
           </Dialog.Description>
-          <div className="flex justify-end gap-3">
+          <div className="flex flex-wrap justify-end gap-3 max-sm:[&>*]:flex-1">
             <PillButton
               variant="outline"
               disabled={pending}

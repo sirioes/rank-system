@@ -20,6 +20,7 @@ export function GabungButton({ cabangCount }: { cabangCount: number | undefined 
     <span title={tooFew ? HINT : undefined} className="inline-flex">
       <PillButton
         variant="outline"
+        className="flex-1"
         disabled={cabangCount === undefined || tooFew || gabung.isPending}
         aria-describedby={tooFew ? hintId : undefined}
         onClick={() => {

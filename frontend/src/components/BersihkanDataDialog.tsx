@@ -74,7 +74,7 @@ function BersihkanDataContent({ cabangCount, onClose, onCleared }: ContentProps)
             {error}
           </p>
         )}
-        <div className="flex justify-end gap-3">
+        <div className="flex flex-wrap justify-end gap-3 max-sm:[&>*]:flex-1">
           <Dialog.Close asChild>
             <PillButton variant="outline" disabled={pending}>
               Batal

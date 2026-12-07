@@ -37,9 +37,9 @@ export function ModalPanel({ title, pending, children }: ModalPanelProps) {
       aria-busy={pending}
       onEscapeKeyDown={blockWhilePending}
       onInteractOutside={blockWhilePending}
-      className="fixed left-1/2 top-1/2 z-40 max-h-[calc(100vh-3rem)] w-[min(32rem,calc(100vw-3rem))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-panel bg-card p-8 shadow-panel focus:outline-none"
+      className="fixed left-1/2 top-1/2 z-40 max-h-[calc(100dvh-2rem)] w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-panel bg-card p-6 shadow-panel sm:max-h-[calc(100dvh-3rem)] sm:w-[min(32rem,calc(100vw-3rem))] sm:p-8 focus:outline-none"
     >
-      <div className="mb-6 flex items-start justify-between gap-4">
+      <div className="mb-5 flex items-start justify-between gap-4 sm:mb-6">
         <Dialog.Title className="text-xl font-bold text-ink [overflow-wrap:anywhere]">{title}</Dialog.Title>
         <Dialog.Close
           aria-label="Tutup"

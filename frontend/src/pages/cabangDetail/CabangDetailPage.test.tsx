@@ -74,8 +74,13 @@ describe('CabangDetailPage', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Cabang Contoh' })).toBeInTheDocument()
     expect(screen.getByText('contoh.xlsx')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Unduh rekap Cabang Contoh' })).toBeEnabled()
-    expect(screen.getByText('Contoh Satu · no 1')).toBeInTheDocument()
-    expect(screen.getByText('15.250.000')).toBeInTheDocument()
+    const belanjaTertinggi = screen.getByRole('heading', { name: 'Belanja Tertinggi' }).closest('section')
+    if (belanjaTertinggi === null) {
+      throw new Error('Kartu Belanja Tertinggi tidak ditemukan')
+    }
+    expect(belanjaTertinggi).toHaveTextContent('15.250.000')
+    expect(within(belanjaTertinggi).getByText('Contoh Satu')).toBeInTheDocument()
+    expect(belanjaTertinggi).not.toHaveTextContent('no 1')
     expect(screen.getByRole('tab', { name: 'Invalid Data · 4' })).toBeInTheDocument()
 
     const rows = within(await screen.findByRole('table')).getAllByRole('row')

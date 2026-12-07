@@ -1,4 +1,4 @@
-import { Eraser, FileSpreadsheet, Trash2, TriangleAlert, Upload, Users, Wallet } from 'lucide-react'
+import { Eraser, FileSpreadsheet, TriangleAlert, Upload, Users, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useCabangList } from '../api/cabang'
@@ -9,35 +9,25 @@ import { CountPill } from '../components/CountPill'
 import { type Column, DataTable } from '../components/DataTable'
 import { ErrorState } from '../components/ErrorState'
 import { GabungButton } from '../components/GabungButton'
-import { type CabangTarget, HapusCabangDialog } from '../components/HapusCabangDialog'
 import { PageHeading } from '../components/PageHeading'
 import { pillClass } from '../components/pillStyles'
 import { PillButton } from '../components/PillButton'
 import { StatCard } from '../components/StatCard'
+import { statValueSizeClass } from '../components/statValueSize'
 import { StatusBadge } from '../components/StatusBadge'
 import { TableCard } from '../components/TableCard'
 import { useToast } from '../components/toast/toastContext'
-import { UnduhButton } from '../components/UnduhButton'
 import { UploadDialog } from '../components/UploadDialog'
 import { formatAngka, formatRupiah, formatTanggal } from '../lib/format'
 
 const RUPIAH_PREFIX = 'Rp'
 
-const ICON_DANGER_CLASS =
-  'inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-danger text-danger transition hover:bg-danger/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal'
-
-const cabangColumns = (onHapus: (cabang: RingkasanCabang) => void): Column<RingkasanCabang>[] => [
-  {
-    key: 'no',
-    header: 'No',
-    className: 'font-mono text-sm text-ink-muted',
-    render: (_, index) => index + 1,
-  },
+const CABANG_COLUMNS: Column<RingkasanCabang>[] = [
   {
     key: 'cabang',
     header: 'Cabang',
     render: (cabang) => (
-      <div className="min-w-40">
+      <div className="min-w-0 lg:min-w-40">
         <p className="font-bold text-ink">{cabang.nama}</p>
         <p className="font-mono text-sm text-ink-muted">{cabang.filename}</p>
       </div>
@@ -54,7 +44,7 @@ const cabangColumns = (onHapus: (cabang: RingkasanCabang) => void): Column<Ringk
     key: 'total',
     header: 'Total Belanja',
     align: 'right',
-    className: 'whitespace-nowrap font-mono font-bold tabular-nums text-ink',
+    className: 'font-mono font-bold tabular-nums text-ink lg:whitespace-nowrap',
     render: (cabang) => formatRupiah(cabang.total_belanja),
   },
   {
@@ -70,7 +60,7 @@ const cabangColumns = (onHapus: (cabang: RingkasanCabang) => void): Column<Ringk
   {
     key: 'diunggah',
     header: 'Diunggah',
-    className: 'whitespace-nowrap text-ink',
+    className: 'text-ink lg:whitespace-nowrap',
     render: (cabang) => <time dateTime={cabang.uploaded_at}>{formatTanggal(cabang.uploaded_at)}</time>,
   },
   {
@@ -78,27 +68,15 @@ const cabangColumns = (onHapus: (cabang: RingkasanCabang) => void): Column<Ringk
     header: 'Aksi',
     headerHidden: true,
     align: 'right',
+    className: 'max-lg:before:hidden',
     render: (cabang) => (
-      <div className="flex justify-end gap-3">
-        <Link
-          to={`/cabang/${String(cabang.id)}`}
-          aria-label={`Detail ${cabang.nama}`}
-          className={pillClass('outline')}
-        >
-          Detail
-        </Link>
-        <UnduhButton id={String(cabang.id)} nama={cabang.nama} />
-        <button
-          type="button"
-          aria-label={`Hapus ${cabang.nama}`}
-          onClick={() => {
-            onHapus(cabang)
-          }}
-          className={ICON_DANGER_CLASS}
-        >
-          <Trash2 aria-hidden="true" size={16} />
-        </button>
-      </div>
+      <Link
+        to={`/cabang/${String(cabang.id)}`}
+        aria-label={`Detail ${cabang.nama}`}
+        className={`${pillClass('outline')} max-lg:mt-2 max-lg:w-full`}
+      >
+        Detail
+      </Link>
     ),
   },
 ]
@@ -116,12 +94,18 @@ function DashboardStats() {
 
   const data = summary.data
   const loading = data === undefined
+  const cabangTerunggah = loading ? '' : formatAngka(data.cabang_terunggah)
+  const guide = loading ? '' : formatAngka(data.guide_unik)
+  const totalBelanja = loading ? '' : formatAngka(data.total_belanja)
+  const invalidData = loading ? '' : formatAngka(data.perlu_dicek)
+  const valueSizeClass = statValueSizeClass([cabangTerunggah, guide, totalBelanja, invalidData])
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <StatCard
         label="Cabang Terunggah"
-        value={loading ? '' : formatAngka(data.cabang_terunggah)}
+        value={cabangTerunggah}
+        valueSizeClass={valueSizeClass}
         caption="File Excel yang sudah masuk"
         icon={FileSpreadsheet}
         tone="mint"
@@ -129,7 +113,8 @@ function DashboardStats() {
       />
       <StatCard
         label="Guide"
-        value={loading ? '' : formatAngka(data.guide_unik)}
+        value={guide}
+        valueSizeClass={valueSizeClass}
         caption="Telp, semua cabang"
         icon={Users}
         tone="yellow"
@@ -138,15 +123,17 @@ function DashboardStats() {
       <StatCard
         label="Total Belanja"
         prefix={RUPIAH_PREFIX}
-        value={loading ? '' : formatAngka(data.total_belanja)}
+        value={totalBelanja}
+        valueSizeClass={valueSizeClass}
         caption="Seluruh cabang"
         icon={Wallet}
         tone="green"
         loading={loading}
       />
       <StatCard
-        label="Perlu Dicek"
-        value={loading ? '' : formatAngka(data.perlu_dicek)}
+        label="Invalid Data"
+        value={invalidData}
+        valueSizeClass={valueSizeClass}
         caption="Baris dilewati / dikoreksi"
         icon={TriangleAlert}
         tone="teal"
@@ -165,12 +152,7 @@ function UnggahButton({ onClick }: { onClick: () => void }) {
   )
 }
 
-type CabangTableProps = {
-  onUnggah: () => void
-  onHapus: (cabang: RingkasanCabang) => void
-}
-
-function CabangTable({ onUnggah, onHapus }: CabangTableProps) {
+function CabangTable({ onUnggah }: { onUnggah: () => void }) {
   const cabang = useCabangList()
   const items = cabang.data?.items
 
@@ -181,7 +163,8 @@ function CabangTable({ onUnggah, onHapus }: CabangTableProps) {
     >
       <DataTable
         caption="Daftar cabang terunggah"
-        columns={cabangColumns(onHapus)}
+        stackBelow="lg"
+        columns={CABANG_COLUMNS}
         rows={items}
         rowKey={(row) => row.id}
         isPending={cabang.isPending}
@@ -210,7 +193,6 @@ function BersihkanDataButton({ cabangCount, onClick }: { cabangCount: number | u
 export function DashboardPage() {
   const [uploadOpen, setUploadOpen] = useState(false)
   const [bersihkanOpen, setBersihkanOpen] = useState(false)
-  const [hapusTarget, setHapusTarget] = useState<CabangTarget | null>(null)
   const showToast = useToast()
   const cabangCount = useCabangList().data?.items.length
 
@@ -223,10 +205,6 @@ export function DashboardPage() {
     if (cabang.peringatan !== null) {
       showToast(cabang.peringatan, 'warning')
     }
-  }
-
-  const handleDeleted = (cabang: CabangTarget) => {
-    showToast(`Cabang '${cabang.nama}' berhasil dihapus.`)
   }
 
   const handleCleared = () => {
@@ -252,15 +230,8 @@ export function DashboardPage() {
         }
       />
       <DashboardStats />
-      <CabangTable onUnggah={openUpload} onHapus={setHapusTarget} />
+      <CabangTable onUnggah={openUpload} />
       <UploadDialog open={uploadOpen} onOpenChange={setUploadOpen} onUploaded={handleUploaded} />
-      <HapusCabangDialog
-        cabang={hapusTarget}
-        onClose={() => {
-          setHapusTarget(null)
-        }}
-        onDeleted={handleDeleted}
-      />
       <BersihkanDataDialog
         open={bersihkanOpen}
         onOpenChange={setBersihkanOpen}

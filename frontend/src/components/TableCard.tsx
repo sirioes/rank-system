@@ -8,8 +8,8 @@ type TableCardProps = {
 
 export function TableCard({ title, badge, children }: TableCardProps) {
   return (
-    <section className="rounded-panel bg-card p-8 shadow-panel">
-      <div className="mb-6 flex items-center justify-between gap-4">
+    <section className="rounded-panel bg-card p-5 shadow-panel sm:p-8">
+      <div className="mb-4 flex items-center justify-between gap-4 sm:mb-6">
         <h2 className="text-xl font-bold text-ink">{title}</h2>
         {badge}
       </div>

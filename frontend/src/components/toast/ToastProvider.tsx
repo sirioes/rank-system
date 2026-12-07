@@ -67,7 +67,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <ol
         aria-live="polite"
         aria-label="Notifikasi"
-        className="fixed bottom-6 right-6 z-50 flex w-[min(24rem,calc(100vw-3rem))] flex-col gap-3"
+        className="fixed inset-x-4 bottom-4 z-50 flex sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[min(24rem,calc(100vw-3rem))] flex-col gap-3"
       >
         {toasts.map((toast) => (
           <ToastItem key={toast.id} toast={toast} onDismiss={dismiss} />

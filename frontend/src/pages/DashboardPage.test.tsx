@@ -57,7 +57,8 @@ describe('DashboardPage', () => {
     expect(first).toHaveTextContent('3 Nov 2026, 09.15')
     expect(second).toHaveTextContent('Selesai')
     expect(screen.getByRole('link', { name: 'Detail Cabang Contoh Dua' })).toHaveAttribute('href', '/cabang/2')
-    expect(screen.getByRole('button', { name: 'Unduh rekap Cabang Contoh Dua' })).toBeEnabled()
+    expect(screen.queryByRole('button', { name: 'Unduh rekap Cabang Contoh Dua' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Hapus Cabang Contoh Dua' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Gabung' })).toBeEnabled()
   })
 
@@ -140,28 +141,6 @@ describe('DashboardPage unggah', () => {
     expect(screen.getAllByRole('button', { name: 'Unggah' })).toHaveLength(2)
   })
 
-  it('menghapus cabang dari baris tabel', async () => {
-    const fetchMock = mockFetch({
-      '/api/v1/dashboard/summary': { status: 200, body: SUMMARY },
-      '/api/v1/cabang': { status: 200, body: CABANG },
-      '/api/v1/cabang/2': { status: 200, body: { ...CABANG.items[0], rows_ok: 2130 } },
-      'DELETE /api/v1/cabang/2': { status: 204, body: null },
-    })
-    renderWithProviders(<DashboardPage />)
-
-    await userEvent.click(await screen.findByRole('button', { name: 'Hapus Cabang Contoh Dua' }))
-    const dialog = screen.getByRole('dialog', { name: "Hapus cabang 'Cabang Contoh Dua'?" })
-    expect(await within(dialog).findByText(/389 guide dan 2.130 baris data/)).toBeInTheDocument()
-    fetchMock.mockClear()
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Hapus' }))
-
-    expect(await screen.findByText("Cabang 'Cabang Contoh Dua' berhasil dihapus.")).toBeInTheDocument()
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    await waitFor(() => {
-      expect(fetchMock).toHaveBeenCalledWith('/api/v1/cabang', expect.anything())
-    })
-    expect(fetchMock).toHaveBeenCalledWith('/api/v1/dashboard/summary', expect.anything())
-  })
 
   it('membersihkan seluruh data setelah konfirmasi', async () => {
     const fetchMock = mockFetch({
