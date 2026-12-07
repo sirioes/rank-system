@@ -22,7 +22,7 @@ final class UnggahCabang
 
     private const string XLSX_EXTENSION = 'xlsx';
 
-    private const int BATCH_SIZE = 1000;
+    private const int BATCH_SIZE = 5000;
 
     private const string HASH_ALGORITHM = 'sha256';
 
