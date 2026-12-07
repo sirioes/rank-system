@@ -31,7 +31,7 @@ export function Pagination({ page, pageSize, totalItems, onPageChange }: Paginat
       <p className="font-mono text-xs uppercase tracking-[0.12em] text-ink-muted">
         {summary(page, pageSize, totalItems, totalPages)}
       </p>
-      <div className="flex gap-3">
+      <div className="flex w-full flex-wrap gap-3 sm:w-auto [&>*]:flex-1 sm:[&>*]:flex-none">
         <PillButton
           variant="outline"
           disabled={page <= 1}

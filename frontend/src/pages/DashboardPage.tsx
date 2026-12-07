@@ -14,6 +14,7 @@ import { PageHeading } from '../components/PageHeading'
 import { pillClass } from '../components/pillStyles'
 import { PillButton } from '../components/PillButton'
 import { StatCard } from '../components/StatCard'
+import { statValueSizeClass } from '../components/statValueSize'
 import { StatusBadge } from '../components/StatusBadge'
 import { TableCard } from '../components/TableCard'
 import { useToast } from '../components/toast/toastContext'
@@ -37,7 +38,7 @@ const cabangColumns = (onHapus: (cabang: RingkasanCabang) => void): Column<Ringk
     key: 'cabang',
     header: 'Cabang',
     render: (cabang) => (
-      <div className="min-w-40">
+      <div className="min-w-0 lg:min-w-40">
         <p className="font-bold text-ink">{cabang.nama}</p>
         <p className="font-mono text-sm text-ink-muted">{cabang.filename}</p>
       </div>
@@ -54,7 +55,7 @@ const cabangColumns = (onHapus: (cabang: RingkasanCabang) => void): Column<Ringk
     key: 'total',
     header: 'Total Belanja',
     align: 'right',
-    className: 'whitespace-nowrap font-mono font-bold tabular-nums text-ink',
+    className: 'font-mono font-bold tabular-nums text-ink lg:whitespace-nowrap',
     render: (cabang) => formatRupiah(cabang.total_belanja),
   },
   {
@@ -70,7 +71,7 @@ const cabangColumns = (onHapus: (cabang: RingkasanCabang) => void): Column<Ringk
   {
     key: 'diunggah',
     header: 'Diunggah',
-    className: 'whitespace-nowrap text-ink',
+    className: 'text-ink lg:whitespace-nowrap',
     render: (cabang) => <time dateTime={cabang.uploaded_at}>{formatTanggal(cabang.uploaded_at)}</time>,
   },
   {
@@ -78,8 +79,9 @@ const cabangColumns = (onHapus: (cabang: RingkasanCabang) => void): Column<Ringk
     header: 'Aksi',
     headerHidden: true,
     align: 'right',
+    className: 'max-lg:before:hidden',
     render: (cabang) => (
-      <div className="flex justify-end gap-3">
+      <div className="flex justify-end gap-3 max-lg:w-full max-lg:pt-2 max-lg:[&>:not(:last-child)]:flex-1">
         <Link
           to={`/cabang/${String(cabang.id)}`}
           aria-label={`Detail ${cabang.nama}`}
@@ -116,12 +118,18 @@ function DashboardStats() {
 
   const data = summary.data
   const loading = data === undefined
+  const cabangTerunggah = loading ? '' : formatAngka(data.cabang_terunggah)
+  const guide = loading ? '' : formatAngka(data.guide_unik)
+  const totalBelanja = loading ? '' : formatAngka(data.total_belanja)
+  const invalidData = loading ? '' : formatAngka(data.perlu_dicek)
+  const valueSizeClass = statValueSizeClass([cabangTerunggah, guide, totalBelanja, invalidData])
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <StatCard
         label="Cabang Terunggah"
-        value={loading ? '' : formatAngka(data.cabang_terunggah)}
+        value={cabangTerunggah}
+        valueSizeClass={valueSizeClass}
         caption="File Excel yang sudah masuk"
         icon={FileSpreadsheet}
         tone="mint"
@@ -129,7 +137,8 @@ function DashboardStats() {
       />
       <StatCard
         label="Guide"
-        value={loading ? '' : formatAngka(data.guide_unik)}
+        value={guide}
+        valueSizeClass={valueSizeClass}
         caption="Telp, semua cabang"
         icon={Users}
         tone="yellow"
@@ -138,7 +147,8 @@ function DashboardStats() {
       <StatCard
         label="Total Belanja"
         prefix={RUPIAH_PREFIX}
-        value={loading ? '' : formatAngka(data.total_belanja)}
+        value={totalBelanja}
+        valueSizeClass={valueSizeClass}
         caption="Seluruh cabang"
         icon={Wallet}
         tone="green"
@@ -146,7 +156,8 @@ function DashboardStats() {
       />
       <StatCard
         label="Invalid Data"
-        value={loading ? '' : formatAngka(data.perlu_dicek)}
+        value={invalidData}
+        valueSizeClass={valueSizeClass}
         caption="Baris dilewati / dikoreksi"
         icon={TriangleAlert}
         tone="teal"
@@ -181,6 +192,7 @@ function CabangTable({ onUnggah, onHapus }: CabangTableProps) {
     >
       <DataTable
         caption="Daftar cabang terunggah"
+        stackBelow="lg"
         columns={cabangColumns(onHapus)}
         rows={items}
         rowKey={(row) => row.id}

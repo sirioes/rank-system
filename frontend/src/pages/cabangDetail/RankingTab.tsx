@@ -14,7 +14,7 @@ const RANKING_COLUMNS: Column<PeringkatGuide>[] = [
   {
     key: 'telp',
     header: 'Telp',
-    className: 'whitespace-nowrap font-mono font-bold text-ink',
+    className: 'font-mono font-bold text-ink md:whitespace-nowrap',
     render: (guide) => guide.telp,
   },
   {
@@ -27,7 +27,7 @@ const RANKING_COLUMNS: Column<PeringkatGuide>[] = [
     key: 'total',
     header: 'Total Belanja',
     align: 'right',
-    className: 'whitespace-nowrap font-mono font-bold tabular-nums text-ink',
+    className: 'font-mono font-bold tabular-nums text-ink md:whitespace-nowrap',
     render: (guide) => formatRupiah(guide.total),
   },
 ]
