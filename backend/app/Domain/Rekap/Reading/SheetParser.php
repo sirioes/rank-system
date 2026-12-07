@@ -69,11 +69,9 @@ final class SheetParser
             return;
         }
 
-        $isiAsli = $this->describe($raw);
-
         $telp = $this->phoneNormalizer->normalize($raw[ColumnFinder::TELP] ?? null);
         if ($telp === null) {
-            yield new LogItem($rowNo, self::INVALID_TELP, $isiAsli, true);
+            yield new LogItem($rowNo, self::INVALID_TELP, $this->describe($raw), true);
 
             return;
         }
@@ -81,14 +79,14 @@ final class SheetParser
         try {
             $asli = $this->totalParser->parse($raw[ColumnFinder::TOTAL] ?? null);
         } catch (UnrecognizedTotalException $exception) {
-            yield new LogItem($rowNo, $exception->getMessage().self::SKIPPED_SUFFIX, $isiAsli, true);
+            yield new LogItem($rowNo, $exception->getMessage().self::SKIPPED_SUFFIX, $this->describe($raw), true);
 
             return;
         }
 
         $total = $this->thousandsFixer->fix($asli);
         if ($total !== $asli) {
-            yield new LogItem($rowNo, sprintf(self::THOUSANDS_FIXED, $asli, $total), $isiAsli, false);
+            yield new LogItem($rowNo, sprintf(self::THOUSANDS_FIXED, $asli, $total), $this->describe($raw), false);
         }
 
         yield new ParsedRow($rowNo, $telp, $this->nama($raw[ColumnFinder::NAMA] ?? null), $total->toScaled());
