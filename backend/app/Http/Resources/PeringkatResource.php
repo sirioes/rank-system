@@ -17,12 +17,12 @@ final class PeringkatResource extends JsonResource
     }
 
     /**
-     * @return array{rank: int, telp: string, nama: string, total: int|float}
+     * @return array{no: int, telp: string, nama: string, total: int|float}
      */
     public function toArray(Request $request): array
     {
         return [
-            'rank' => $this->peringkat->rank,
+            'no' => $this->peringkat->no,
             'telp' => $this->peringkat->telp,
             'nama' => $this->peringkat->nama,
             'total' => Nominal::fromScaled($this->peringkat->totalScaled),

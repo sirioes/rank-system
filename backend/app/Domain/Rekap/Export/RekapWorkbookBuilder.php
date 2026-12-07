@@ -10,9 +10,9 @@ final class RekapWorkbookBuilder
 {
     public const string TOTAL_LABEL = 'TOTAL';
 
-    private const array RANKING_COLUMNS = ['Rank', 'Telp', 'Nama', 'Total Belanja'];
+    private const array RANKING_COLUMNS = ['Telp', 'Nama', 'Total Belanja'];
 
-    private const array RANKING_WIDTHS = [7, 16, 32, 18];
+    private const array RANKING_WIDTHS = [16, 32, 18];
 
     private const int CABANG_COLUMN_WIDTH = 16;
 
@@ -58,7 +58,6 @@ final class RekapWorkbookBuilder
                 [
                     new TextCell(self::TOTAL_LABEL),
                     new EmptyCell,
-                    new EmptyCell,
                     new NominalCell($totalScaled),
                     ...array_map(static fn (int $scaled): NominalCell => new NominalCell($scaled), $cabangTotalsScaled),
                 ],
@@ -96,7 +95,6 @@ final class RekapWorkbookBuilder
     {
         foreach ($entries as $entry) {
             yield [
-                new IntegerCell($entry->rank),
                 new TelpCell($entry->telp),
                 new TextCell($entry->nama),
                 new NominalCell($entry->totalScaled),

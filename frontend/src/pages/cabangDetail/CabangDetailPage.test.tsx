@@ -20,10 +20,10 @@ const DETAIL = {
 }
 
 const PERINGKAT = [
-  { rank: 1, telp: '081200000001', nama: 'Contoh Satu', total: 15250000 },
-  { rank: 2, telp: '081200000002', nama: 'Contoh Dua', total: 12400000 },
-  { rank: 2, telp: '081200000003', nama: '', total: 12400000 },
-  { rank: 4, telp: '081200000004', nama: 'Contoh Empat', total: 9875000 },
+  { no: 1, telp: '081200000001', nama: 'Contoh Satu', total: 15250000 },
+  { no: 2, telp: '081200000002', nama: 'Contoh Dua', total: 12400000 },
+  { no: 3, telp: '081200000003', nama: '', total: 12400000 },
+  { no: 4, telp: '081200000004', nama: 'Contoh Empat', total: 0 },
 ]
 
 function ranking(page: number, totalItems = 120) {
@@ -74,7 +74,7 @@ describe('CabangDetailPage', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Cabang Contoh' })).toBeInTheDocument()
     expect(screen.getByText('contoh.xlsx')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Unduh rekap Cabang Contoh' })).toBeEnabled()
-    expect(screen.getByText('Contoh Satu · rank 1')).toBeInTheDocument()
+    expect(screen.getByText('Contoh Satu · no 1')).toBeInTheDocument()
     expect(screen.getByText('15.250.000')).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Catatan · 4' })).toBeInTheDocument()
 
@@ -82,7 +82,14 @@ describe('CabangDetailPage', () => {
     expect(rows).toHaveLength(5)
     expect(rows[1]).toHaveTextContent('081200000001')
     expect(rows[1]).toHaveTextContent('Rp 15.250.000')
-    expect(rows[3]).toHaveTextContent('2081200000003-')
+    expect(within(rows[0] as HTMLElement).getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual([
+      'No',
+      'Telp',
+      'Nama',
+      'Total Belanja',
+    ])
+    expect(rows[3]).toHaveTextContent('3081200000003-')
+    expect(rows[4]).toHaveTextContent('4081200000004Contoh EmpatRp 0')
     expect(screen.getByText('Menampilkan 1–50 dari 120 · Halaman 1 dari 3')).toBeInTheDocument()
   })
 

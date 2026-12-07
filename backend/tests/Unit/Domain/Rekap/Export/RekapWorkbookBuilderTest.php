@@ -13,18 +13,18 @@ use App\Domain\Rekap\Export\TextCell;
 
 it('builds a ranking sheet with a total row', function (): void {
     $workbook = (new RekapWorkbookBuilder)
-        ->addRanking('Ranking', [new RankingEntry(1, '081200000001', '=1+1', 15000000)], 15000000)
+        ->addRanking('Ranking', [new RankingEntry('081200000001', '=1+1', 15000000)], 15000000)
         ->build();
     $sheet = $workbook->sheets[0];
 
     expect($sheet->name)->toBe('Ranking')
-        ->and($sheet->columns)->toBe(['Rank', 'Telp', 'Nama', 'Total Belanja'])
+        ->and($sheet->columns)->toBe(['Telp', 'Nama', 'Total Belanja'])
         ->and(iterator_to_array($sheet->rows, false))->toEqual([[
-            new IntegerCell(1), new TelpCell('081200000001'), new TextCell('=1+1'), new NominalCell(15000000),
+            new TelpCell('081200000001'), new TextCell('=1+1'), new NominalCell(15000000),
         ]])
         ->and($sheet->footer)->toEqual([
             [],
-            [new TextCell('TOTAL'), new EmptyCell, new EmptyCell, new NominalCell(15000000)],
+            [new TextCell('TOTAL'), new EmptyCell, new NominalCell(15000000)],
         ]);
 });
 
@@ -32,7 +32,7 @@ it('adds one column per cabang and leaves missing amounts empty', function (): v
     $workbook = (new RekapWorkbookBuilder)
         ->addRanking(
             'Gabungan',
-            [new RankingEntry(1, '081200000001', 'Satu', 300, [100, null])],
+            [new RankingEntry('081200000001', 'Satu', 300, [100, null])],
             300,
             ['Cabang A', 'Cabang B'],
             [100, 200],
@@ -40,13 +40,13 @@ it('adds one column per cabang and leaves missing amounts empty', function (): v
         ->build();
     $sheet = $workbook->sheets[0];
 
-    expect($sheet->columns)->toBe(['Rank', 'Telp', 'Nama', 'Total Belanja', 'Cabang A', 'Cabang B'])
+    expect($sheet->columns)->toBe(['Telp', 'Nama', 'Total Belanja', 'Cabang A', 'Cabang B'])
         ->and(iterator_to_array($sheet->rows, false)[0])->toEqual([
-            new IntegerCell(1), new TelpCell('081200000001'), new TextCell('Satu'),
+            new TelpCell('081200000001'), new TextCell('Satu'),
             new NominalCell(300), new NominalCell(100), new EmptyCell,
         ])
         ->and($sheet->footer[1])->toEqual([
-            new TextCell('TOTAL'), new EmptyCell, new EmptyCell,
+            new TextCell('TOTAL'), new EmptyCell,
             new NominalCell(300), new NominalCell(100), new NominalCell(200),
         ]);
 });

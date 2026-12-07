@@ -216,7 +216,7 @@ it('shows the detail of one cabang', function (): void {
         ->assertJsonPath('guide_teratas', ['telp' => '081200000001', 'nama' => 'Guide Satu']);
 });
 
-it('picks the first inserted guide as top guide on a tie at rank 1', function (): void {
+it('picks the first inserted guide as top guide on a tie for the highest total', function (): void {
     $id = idCabang(unggah(rows: [
         ['nama', 'telp', 'total belanja'],
         ['Guide Dua', '081200000002', 750000],
@@ -253,18 +253,18 @@ it('returns an empty nama when the top guide has none', function (): void {
         ->assertJsonPath('guide_teratas', ['telp' => '081200000001', 'nama' => '']);
 });
 
-it('ranks guides with competition ranking', function (): void {
+it('numbers guides by position with ties ordered by first appearance', function (): void {
     $id = idCabang(unggah());
 
     getJson("/api/v1/cabang/{$id}/ranking")
         ->assertOk()
         ->assertExactJson([
             'items' => [
-                ['rank' => 1, 'telp' => '081200000001', 'nama' => 'Guide Satu', 'total' => 1000000],
-                ['rank' => 2, 'telp' => '081200000002', 'nama' => 'Guide Dua', 'total' => 750000],
-                ['rank' => 2, 'telp' => '081200000003', 'nama' => 'Guide Tiga', 'total' => 750000],
-                ['rank' => 4, 'telp' => '081200000004', 'nama' => 'Kecil', 'total' => 250000],
-                ['rank' => 5, 'telp' => '081200000005', 'nama' => 'Diskon_100%', 'total' => 100000],
+                ['no' => 1, 'telp' => '081200000001', 'nama' => 'Guide Satu', 'total' => 1000000],
+                ['no' => 2, 'telp' => '081200000002', 'nama' => 'Guide Dua', 'total' => 750000],
+                ['no' => 3, 'telp' => '081200000003', 'nama' => 'Guide Tiga', 'total' => 750000],
+                ['no' => 4, 'telp' => '081200000004', 'nama' => 'Kecil', 'total' => 250000],
+                ['no' => 5, 'telp' => '081200000005', 'nama' => 'Diskon_100%', 'total' => 100000],
             ],
             'page' => 1,
             'page_size' => 50,
@@ -273,16 +273,16 @@ it('ranks guides with competition ranking', function (): void {
         ]);
 });
 
-it('keeps ranks when searching', function (string $q, array $expected): void {
+it('keeps the full list number when searching', function (string $q, array $expected): void {
     $id = idCabang(unggah());
 
     $response = getJson("/api/v1/cabang/{$id}/ranking?q=".urlencode($q))->assertOk();
 
-    expect($response->json('items.*.rank'))->toBe(array_column($expected, 0))
+    expect($response->json('items.*.no'))->toBe(array_column($expected, 0))
         ->and($response->json('items.*.telp'))->toBe(array_column($expected, 1))
         ->and($response->json('total_items'))->toBe(count($expected));
 })->with([
-    'nama' => ['tiga', [[2, '081200000003']]],
+    'nama' => ['tiga', [[3, '081200000003']]],
     'awalan telp' => ['081200000004', [[4, '081200000004']]],
     'persen bukan wildcard' => ['%', [[5, '081200000005']]],
     'garis bawah bukan wildcard' => ['_1', [[5, '081200000005']]],
@@ -295,8 +295,8 @@ it('paginates the ranking', function (): void {
     getJson("/api/v1/cabang/{$id}/ranking?page=2&page_size=2")
         ->assertOk()
         ->assertJson(['page' => 2, 'page_size' => 2, 'total_items' => 5])
-        ->assertJsonPath('items.0.rank', 2)
-        ->assertJsonPath('items.1.rank', 4);
+        ->assertJsonPath('items.0.no', 3)
+        ->assertJsonPath('items.1.no', 4);
 });
 
 it('validates ranking parameters', function (string $query): void {

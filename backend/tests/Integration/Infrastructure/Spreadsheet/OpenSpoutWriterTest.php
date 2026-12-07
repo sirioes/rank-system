@@ -15,8 +15,8 @@ function writeContoh(): array
 {
     $workbook = (new RekapWorkbookBuilder)
         ->addRanking('Ranking', [
-            new RankingEntry(1, '081200000001', '=1+1', 15000000),
-            new RankingEntry(2, '081200000002', '', 12507500),
+            new RankingEntry('081200000001', '=1+1', 15000000),
+            new RankingEntry('081200000002', '', 12507500),
         ], 27507500)
         ->addLog('Log', [new LogEntry('Cabang', 3, 'telp tidak valid, dilewati', "telp='+62'")], false)
         ->build();
@@ -68,11 +68,11 @@ it('writes values that read back like the ranking', function (): void {
     unlink($path);
 
     expect($sheets[0])->toBe([
-        ['Rank', 'Telp', 'Nama', 'Total Belanja'],
-        [1, '081200000001', '=1+1', 1500],
-        [2, '081200000002', null, 1250.75],
+        ['Telp', 'Nama', 'Total Belanja'],
+        ['081200000001', '=1+1', 1500],
+        ['081200000002', null, 1250.75],
         [],
-        ['TOTAL', null, null, 2750.75],
+        ['TOTAL', null, 2750.75],
     ])->and($sheets[1])->toBe([
         ['Baris', 'Keterangan', 'Isi Asli'],
         [3, 'telp tidak valid, dilewati', "telp='+62'"],

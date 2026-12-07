@@ -27,7 +27,7 @@ function cabangDenganBaris(string $nama, array $rows): int
     return $id;
 }
 
-it('sums every cabang and ranks again when no cabang is given', function (): void {
+it('sums every cabang and numbers again when no cabang is given', function (): void {
     $a = cabangDenganBaris('Cabang A', [['081200000001', '', 300], ['081200000002', 'Dua A', 500]]);
     cabangDenganBaris('Cabang B', [['081200000001', 'Satu B', 300], ['081200000003', 'Tiga', 600]]);
 
@@ -36,7 +36,7 @@ it('sums every cabang and ranks again when no cabang is given', function (): voi
 
     expect($gabungan->items)->toEqual([
         new PeringkatGuide(1, '081200000001', 'Satu B', 600),
-        new PeringkatGuide(1, '081200000003', 'Tiga', 600),
+        new PeringkatGuide(2, '081200000003', 'Tiga', 600),
         new PeringkatGuide(3, '081200000002', 'Dua A', 500),
     ])->and($cabangA->items)->toEqual([
         new PeringkatGuide(1, '081200000002', 'Dua A', 500),
@@ -52,4 +52,19 @@ it('breaks ties by first appearance', function (): void {
 
     expect(array_map(static fn (PeringkatGuide $item): string => $item->telp, $items))
         ->toBe(['081200000009', '081200000001']);
+});
+
+it('numbers every guide including those with a zero total', function (): void {
+    $id = cabangDenganBaris('Cabang A', [
+        ['081200000001', 'Satu', 500],
+        ['081200000002', 'Dua', 0],
+        ['081200000003', 'Tiga', 0],
+        ['081200000004', 'Empat', 0],
+    ]);
+
+    $halaman = app(RankingQuery::class)->ranking($id, null, 1, 50);
+
+    expect(array_map(static fn (PeringkatGuide $item): array => [$item->no, $item->telp], $halaman->items))
+        ->toBe([[1, '081200000001'], [2, '081200000002'], [3, '081200000003'], [4, '081200000004']])
+        ->and($halaman->totalItems)->toBe(4);
 });

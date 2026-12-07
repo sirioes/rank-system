@@ -161,7 +161,6 @@ final class SqlExportQuery implements ExportQuery
     private function entry(object $row, array $perCabang = []): RankingEntry
     {
         return new RankingEntry(
-            Column::int($row, 'peringkat'),
             Column::string($row, 'telp'),
             is_string($row->nama ?? null) ? $row->nama : '',
             Column::int($row, 'total_scaled'),

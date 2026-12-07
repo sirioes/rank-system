@@ -4,22 +4,12 @@ import { type Column, DataTable } from '../../components/DataTable'
 import { Pagination } from '../../components/Pagination'
 import { formatAngka, formatRupiah } from '../../lib/format'
 
-const PODIUM_LAST_RANK = 3
-
 const RANKING_COLUMNS: Column<PeringkatGuide>[] = [
   {
-    key: 'rank',
-    header: 'Rank',
-    render: (guide) =>
-      guide.rank <= PODIUM_LAST_RANK ? (
-        <span className="inline-flex size-9 items-center justify-center rounded-lg bg-mint font-mono font-bold tabular-nums text-ink">
-          {formatAngka(guide.rank)}
-        </span>
-      ) : (
-        <span className="inline-flex w-9 justify-center font-mono tabular-nums text-ink-muted">
-          {formatAngka(guide.rank)}
-        </span>
-      ),
+    key: 'no',
+    header: 'No',
+    className: 'font-mono text-sm tabular-nums text-ink-muted',
+    render: (guide) => formatAngka(guide.no),
   },
   {
     key: 'telp',

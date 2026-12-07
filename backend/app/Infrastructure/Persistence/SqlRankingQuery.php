@@ -35,7 +35,7 @@ final class SqlRankingQuery implements RankingQuery
         $items = [];
         foreach ($rows as $row) {
             $items[] = new PeringkatGuide(
-                Column::int($row, 'peringkat'),
+                Column::int($row, 'nomor'),
                 Column::string($row, 'telp'),
                 is_string($row->nama ?? null) ? $row->nama : '',
                 Column::int($row, 'total_scaled'),
@@ -47,7 +47,7 @@ final class SqlRankingQuery implements RankingQuery
 
     private function filtered(?int $cabangId, ?string $q): Builder
     {
-        $query = DB::query()->fromSub(RankingSql::ranked($cabangId), 'ranked');
+        $query = DB::query()->fromSub(RankingSql::numbered($cabangId), 'numbered');
         if ($q === null || $q === '') {
             return $query;
         }

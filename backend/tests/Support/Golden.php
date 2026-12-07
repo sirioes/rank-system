@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 use App\Domain\Rekap\Parsing\DecimalNumber;
-use App\Domain\Rekap\Ranking\CompetitionRanker;
 use App\Domain\Rekap\Reading\LogItem;
 use App\Domain\Rekap\Reading\ParsedRow;
 use RuntimeException;
@@ -49,7 +48,7 @@ final class Golden
     }
 
     /**
-     * @return array{ranking: list<array{rank: int, telp: string, nama: string, total_scaled: int}>, log: list<array{row_no: int, keterangan: string, isi_asli: string}>}
+     * @return array{ranking: list<array{telp: string, nama: string, total_scaled: int}>, log: list<array{row_no: int, keterangan: string, isi_asli: string}>}
      */
     public static function expected(string $case): array
     {
@@ -76,7 +75,7 @@ final class Golden
     /**
      * @param  list<ParsedRow|LogItem>  $items
      * @param  list<string>  $excludedTelp
-     * @return list<array{rank: int, telp: string, nama: string, total_scaled: int}>
+     * @return list<array{telp: string, nama: string, total_scaled: int}>
      */
     public static function ranking(array $items, array $excludedTelp = []): array
     {
@@ -93,14 +92,12 @@ final class Golden
 
         $sorted = array_values($entries);
         usort($sorted, static fn (array $a, array $b): int => [$b['total_scaled'], $a['first']] <=> [$a['total_scaled'], $b['first']]);
-        $ranks = (new CompetitionRanker)->ranks(array_map(static fn (array $entry): int => $entry['total_scaled'], $sorted));
 
-        return array_map(static fn (array $entry, int $rank): array => [
-            'rank' => $rank,
+        return array_map(static fn (array $entry): array => [
             'telp' => $entry['telp'],
             'nama' => $entry['nama'],
             'total_scaled' => $entry['total_scaled'],
-        ], $sorted, $ranks);
+        ], $sorted);
     }
 
     /**
@@ -137,14 +134,13 @@ final class Golden
     }
 
     /**
-     * @return array{rank: int, telp: string, nama: string, total_scaled: int}
+     * @return array{telp: string, nama: string, total_scaled: int}
      */
     private static function expectedEntry(mixed $value): array
     {
         $entry = self::object($value);
 
         return [
-            'rank' => self::int($entry['rank'] ?? null),
             'telp' => self::string($entry['telp'] ?? null),
             'nama' => self::string($entry['nama'] ?? null),
             'total_scaled' => DecimalNumber::parse(self::string($entry['total'] ?? null))->toScaled(),
