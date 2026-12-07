@@ -53,10 +53,10 @@ describe('DashboardPage', () => {
     const [, first, second] = rows
     expect(first).toHaveTextContent('Cabang Contoh Dua')
     expect(first).toHaveTextContent('Rp 131.500.000')
-    expect(first).toHaveTextContent('Ada catatan · 4')
+    expect(first).toHaveTextContent('Ada invalid data · 4')
     expect(first).toHaveTextContent('3 Nov 2026, 09.15')
     expect(second).toHaveTextContent('Selesai')
-    expect(screen.getByRole('link', { name: 'Lihat rank Cabang Contoh Dua' })).toHaveAttribute('href', '/cabang/2')
+    expect(screen.getByRole('link', { name: 'Detail Cabang Contoh Dua' })).toHaveAttribute('href', '/cabang/2')
     expect(screen.getByRole('button', { name: 'Unduh rekap Cabang Contoh Dua' })).toBeEnabled()
     expect(screen.getByRole('button', { name: 'Gabung' })).toBeEnabled()
   })
