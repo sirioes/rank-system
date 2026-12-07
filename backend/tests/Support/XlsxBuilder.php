@@ -6,6 +6,7 @@ namespace Tests\Support;
 
 use OpenSpout\Common\Entity\Cell;
 use OpenSpout\Common\Entity\Row;
+use OpenSpout\Writer\XLSX\Options;
 use OpenSpout\Writer\XLSX\Writer;
 use RuntimeException;
 
@@ -14,14 +15,14 @@ final class XlsxBuilder
     /**
      * @param  list<array{name: string, rows: list<list<Cell|string|int|float|bool|null>>}>  $sheets
      */
-    public static function write(array $sheets): string
+    public static function write(array $sheets, bool $sharedStrings = false): string
     {
         $path = tempnam(sys_get_temp_dir(), 'rekap-test-');
         if ($path === false) {
             throw new RuntimeException('File sementara tidak dapat dibuat.');
         }
 
-        $writer = new Writer;
+        $writer = new Writer(new Options(SHOULD_USE_INLINE_STRINGS: ! $sharedStrings));
         $writer->openToFile($path);
         foreach ($sheets as $index => $sheet) {
             $current = $index === 0 ? $writer->getCurrentSheet() : $writer->addNewSheetAndMakeItCurrent();
