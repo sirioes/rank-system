@@ -40,7 +40,9 @@ it('rejects unrecognized totals with the legacy message', function (string $valu
         ->toThrow(UnrecognizedTotalException::class, $message);
 })->with([
     ['abc', "total tidak dikenali: 'abc'"],
-    ['1.250,50', "total tidak dikenali: '1.250,50'"],
+    ['--5', "total tidak dikenali: '--5'"],
+    ['1.250,-5', "total tidak dikenali: '1.250,-5'"],
+    ['Rp -,-,-', "total tidak dikenali: 'Rp -,-,-'"],
     ['1__000', "total tidak dikenali: '1__000'"],
     ['_1000', "total tidak dikenali: '_1000'"],
     ['inf', "total tidak dikenali: 'inf'"],
@@ -48,6 +50,28 @@ it('rejects unrecognized totals with the legacy message', function (string $valu
     ['1e400', "total tidak dikenali: '1e400'"],
     ['1e20', "total terlalu besar: '1e20'"],
     ['1.000.000.000.000.000.000', "total terlalu besar: '1.000.000.000.000.000.000'"],
+]);
+
+it('reads common rupiah notations the legacy script skipped', function (string $value, int $scaled): void {
+    expect((new TotalParser)->parse($value)->toScaled())->toBe($scaled);
+})->with([
+    'strip' => ['-', 0],
+    'rp strip' => ['Rp -', 0],
+    'rp strip rapat' => ['Rp-', 0],
+    'strip berspasi' => [' - ', 0],
+    'en dash' => ["\u{2013}", 0],
+    'em dash' => ["\u{2014}", 0],
+    'nol dengan akhiran' => ['Rp 0,-', 0],
+    'strip dengan akhiran' => ['Rp -,-', 0],
+    'strip dengan akhiran tanpa rp' => ['-,-', 0],
+    'akhiran koma strip' => ['165.705.000,-', 1657050000000],
+    'akhiran titik strip' => ['165,705,000.-', 1657050000000],
+    'rp dengan akhiran' => ['Rp 165.705.000,-', 1657050000000],
+    'ribuan titik desimal koma' => ['165.705.000,00', 1657050000000],
+    'rp titik dengan desimal' => ['Rp. 165.705.000,00', 1657050000000],
+    'ribuan koma desimal titik' => ['165,705,000.00', 1657050000000],
+    'desimal campur' => ['1.250,50', 12505000],
+    'idr' => ['IDR 165.705.000', 1657050000000],
 ]);
 
 it('accepts unicode decimal digits like python', function (string $value, string $expected): void {
