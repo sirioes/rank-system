@@ -67,7 +67,7 @@ function guideTeratasCaption(detail: DetailCabang): string {
     return 'Belum ada guide'
   }
 
-  return `${guide.nama === '' ? guide.telp : guide.nama} · no 1`
+  return guide.nama === '' ? guide.telp : guide.nama
 }
 
 function DetailStats({ detail }: { detail: DetailCabang | undefined }) {
