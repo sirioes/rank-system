@@ -26,7 +26,14 @@ final class RankingSql
             ->fromSub($aggregated, 'agg')
             ->leftJoinSub($firstNamaId, 'first_nama', 'first_nama.telp', '=', 'agg.telp')
             ->leftJoin('transaksi as named', 'named.id', '=', 'first_nama.nama_id')
-            ->select(['agg.telp', 'agg.total_scaled', 'agg.first_id', 'named.nama'])
-            ->selectRaw('RANK() OVER (ORDER BY agg.total_scaled DESC) AS peringkat');
+            ->select(['agg.telp', 'agg.total_scaled', 'agg.first_id', 'named.nama']);
+    }
+
+    public static function numbered(?int $cabangId): Builder
+    {
+        return DB::query()
+            ->fromSub(self::ranked($cabangId), 'ranked')
+            ->select('*')
+            ->selectRaw('ROW_NUMBER() OVER (ORDER BY total_scaled DESC, first_id) AS nomor');
     }
 }

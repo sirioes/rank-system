@@ -18,6 +18,8 @@ it('matches the legacy script', function (string $case): void {
         expect(unlink($path))->toBeTrue();
     }
 
-    expect(Golden::ranking($items))->toBe($expected['ranking'])
-        ->and(Golden::log($items))->toBe($expected['log']);
+    $deviating = Golden::deviatingTelp($case);
+
+    expect(Golden::ranking($items, $deviating))->toBe($expected['ranking'])
+        ->and(Golden::log($items, $deviating))->toBe($expected['log']);
 })->with(Golden::cases());

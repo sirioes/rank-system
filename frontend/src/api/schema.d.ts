@@ -182,7 +182,7 @@ export interface components {
             baris_dihapus: number;
         };
         PeringkatResource: {
-            rank: number;
+            no: number;
             telp: string;
             nama: string;
             total: number;

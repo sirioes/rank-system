@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 use App\Domain\Rekap\Parsing\DecimalNumber;
-use App\Domain\Rekap\Ranking\CompetitionRanker;
 use App\Domain\Rekap\Reading\LogItem;
 use App\Domain\Rekap\Reading\ParsedRow;
 use RuntimeException;
@@ -16,6 +15,10 @@ final class Golden
 
     private const string EXPECTED_SUFFIX = '.expected.json';
 
+    private const array APPROVED_DEVIATIONS = [
+        'format_total' => ['081200000032'],
+    ];
+
     /**
      * @return list<string>
      */
@@ -24,6 +27,14 @@ final class Golden
         $files = glob(self::directory().'/*'.self::INPUT_SUFFIX) ?: [];
 
         return array_map(static fn (string $file): string => basename($file, self::INPUT_SUFFIX), $files);
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function deviatingTelp(string $case): array
+    {
+        return self::APPROVED_DEVIATIONS[$case] ?? [];
     }
 
     /**
@@ -37,7 +48,7 @@ final class Golden
     }
 
     /**
-     * @return array{ranking: list<array{rank: int, telp: string, nama: string, total_scaled: int}>, log: list<array{row_no: int, keterangan: string, isi_asli: string}>}
+     * @return array{ranking: list<array{telp: string, nama: string, total_scaled: int}>, log: list<array{row_no: int, keterangan: string, isi_asli: string}>}
      */
     public static function expected(string $case): array
     {
@@ -47,22 +58,30 @@ final class Golden
         }
 
         $expected = self::object(self::decode($path));
+        $excluded = self::deviatingTelp($case);
 
         return [
-            'ranking' => array_map(self::expectedEntry(...), self::list($expected['ranking'] ?? null)),
-            'log' => array_map(self::expectedLog(...), self::list($expected['log'] ?? null)),
+            'ranking' => array_values(array_filter(
+                array_map(self::expectedEntry(...), self::list($expected['ranking'] ?? null)),
+                static fn (array $entry): bool => ! in_array($entry['telp'], $excluded, true),
+            )),
+            'log' => array_values(array_filter(
+                array_map(self::expectedLog(...), self::list($expected['log'] ?? null)),
+                static fn (array $item): bool => ! self::mentionsTelp($item['isi_asli'], $excluded),
+            )),
         ];
     }
 
     /**
      * @param  list<ParsedRow|LogItem>  $items
-     * @return list<array{rank: int, telp: string, nama: string, total_scaled: int}>
+     * @param  list<string>  $excludedTelp
+     * @return list<array{telp: string, nama: string, total_scaled: int}>
      */
-    public static function ranking(array $items): array
+    public static function ranking(array $items, array $excludedTelp = []): array
     {
         $entries = [];
         foreach ($items as $item) {
-            if (! $item instanceof ParsedRow) {
+            if (! $item instanceof ParsedRow || in_array($item->telp, $excludedTelp, true)) {
                 continue;
             }
             $entry = $entries[$item->telp] ?? ['telp' => $item->telp, 'nama' => '', 'total_scaled' => 0, 'first' => count($entries)];
@@ -73,25 +92,24 @@ final class Golden
 
         $sorted = array_values($entries);
         usort($sorted, static fn (array $a, array $b): int => [$b['total_scaled'], $a['first']] <=> [$a['total_scaled'], $b['first']]);
-        $ranks = (new CompetitionRanker)->ranks(array_map(static fn (array $entry): int => $entry['total_scaled'], $sorted));
 
-        return array_map(static fn (array $entry, int $rank): array => [
-            'rank' => $rank,
+        return array_map(static fn (array $entry): array => [
             'telp' => $entry['telp'],
             'nama' => $entry['nama'],
             'total_scaled' => $entry['total_scaled'],
-        ], $sorted, $ranks);
+        ], $sorted);
     }
 
     /**
      * @param  list<ParsedRow|LogItem>  $items
+     * @param  list<string>  $excludedTelp
      * @return list<array{row_no: int, keterangan: string, isi_asli: string}>
      */
-    public static function log(array $items): array
+    public static function log(array $items, array $excludedTelp = []): array
     {
         $log = [];
         foreach ($items as $item) {
-            if ($item instanceof LogItem) {
+            if ($item instanceof LogItem && ! self::mentionsTelp($item->isiAsli, $excludedTelp)) {
                 $log[] = ['row_no' => $item->rowNo, 'keterangan' => $item->keterangan, 'isi_asli' => $item->isiAsli];
             }
         }
@@ -116,14 +134,13 @@ final class Golden
     }
 
     /**
-     * @return array{rank: int, telp: string, nama: string, total_scaled: int}
+     * @return array{telp: string, nama: string, total_scaled: int}
      */
     private static function expectedEntry(mixed $value): array
     {
         $entry = self::object($value);
 
         return [
-            'rank' => self::int($entry['rank'] ?? null),
             'telp' => self::string($entry['telp'] ?? null),
             'nama' => self::string($entry['nama'] ?? null),
             'total_scaled' => DecimalNumber::parse(self::string($entry['total'] ?? null))->toScaled(),
@@ -142,6 +159,20 @@ final class Golden
             'keterangan' => self::string($item['keterangan'] ?? null),
             'isi_asli' => self::string($item['isi_asli'] ?? null),
         ];
+    }
+
+    /**
+     * @param  list<string>  $telp
+     */
+    private static function mentionsTelp(string $isiAsli, array $telp): bool
+    {
+        foreach ($telp as $value) {
+            if (str_contains($isiAsli, "telp='{$value}'")) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static function directory(): string

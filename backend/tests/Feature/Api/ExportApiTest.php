@@ -82,11 +82,11 @@ it('downloads the ranking of one cabang', function (): void {
 
     expect(bacaUnduhan($response))->toBe([
         'Ranking' => [
-            ['Rank', 'Telp', 'Nama', 'Total Belanja'],
-            [1, '081200000001', '=1+1', 1000000],
-            [2, '081200000002', 'Guide Dua', 750000],
+            ['Telp', 'Nama', 'Total Belanja'],
+            ['081200000001', '=1+1', 1000000],
+            ['081200000002', 'Guide Dua', 750000],
             [],
-            ['TOTAL', null, null, 1750000],
+            ['TOTAL', null, 1750000],
         ],
         'Log' => [
             ['Baris', 'Keterangan', 'Isi Asli'],
@@ -112,26 +112,26 @@ it('combines every cabang into one ranked workbook', function (): void {
     expect($response->headers->get('Content-Disposition'))->toContain('rekap_gabungan_20261203_')
         ->and(bacaUnduhan($response))->toBe([
             'Gabungan' => [
-                ['Rank', 'Telp', 'Nama', 'Total Belanja', 'Cabang A', 'Gabungan'],
-                [1, '081200000001', 'Satu', 600000, 300000, 300000],
-                [2, '081200000002', 'Dua', 500000, 500000, null],
-                [3, '081200000003', 'Tiga', 100000, null, 100000],
+                ['Telp', 'Nama', 'Total Belanja', 'Cabang A', 'Gabungan'],
+                ['081200000001', 'Satu', 600000, 300000, 300000],
+                ['081200000002', 'Dua', 500000, 500000, null],
+                ['081200000003', 'Tiga', 100000, null, 100000],
                 [],
-                ['TOTAL', null, null, 1200000, 800000, 400000],
+                ['TOTAL', null, 1200000, 800000, 400000],
             ],
             'Cabang A' => [
-                ['Rank', 'Telp', 'Nama', 'Total Belanja'],
-                [1, '081200000002', 'Dua', 500000],
-                [2, '081200000001', 'Satu', 300000],
+                ['Telp', 'Nama', 'Total Belanja'],
+                ['081200000002', 'Dua', 500000],
+                ['081200000001', 'Satu', 300000],
                 [],
-                ['TOTAL', null, null, 800000],
+                ['TOTAL', null, 800000],
             ],
             'Gabungan (2)' => [
-                ['Rank', 'Telp', 'Nama', 'Total Belanja'],
-                [1, '081200000001', null, 300000],
-                [2, '081200000003', 'Tiga', 100000],
+                ['Telp', 'Nama', 'Total Belanja'],
+                ['081200000001', null, 300000],
+                ['081200000003', 'Tiga', 100000],
                 [],
-                ['TOTAL', null, null, 400000],
+                ['TOTAL', null, 400000],
             ],
             'Log' => [
                 ['Cabang', 'Baris', 'Keterangan', 'Isi Asli'],
