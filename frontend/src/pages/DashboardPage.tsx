@@ -145,7 +145,7 @@ function DashboardStats() {
         loading={loading}
       />
       <StatCard
-        label="Perlu Dicek"
+        label="Invalid Data"
         value={loading ? '' : formatAngka(data.perlu_dicek)}
         caption="Baris dilewati / dikoreksi"
         icon={TriangleAlert}
